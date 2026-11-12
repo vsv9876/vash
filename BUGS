@@ -5,6 +5,8 @@ known bugs...
 
 * progress indicator 'fill cmd -- ####' dumps a core if huge list
 
+* sup.lav page: smth destroy content of '@', after keymacro '=' on ps.rc
+
 * using ':Fv ls -a' as fill main menu command corrupts some filenames,
   replacing with garbage from parsing rc string chunck
 

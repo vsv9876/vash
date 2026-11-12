@@ -5,7 +5,7 @@
 # first compose this script:
 # Thu Nov 21 21:19:01 MVT 1991
 
-# ps.main (this file) included from ps.rc and ps.all
+# this file included from ps.rc and ps.all
 -p ps-
 -: -1T +pw -l0
 
@@ -43,7 +43,7 @@
 :U3
 |+
 :3
-    * ?   ;ps -eww #@ | sed -E 's/( )([A-Za-z0-9_]*=)/\n\2/g' | #m
+    * ?   ;ps -Eww -p #@ | sed -E 's/( )([A-Za-z0-9_]*=)/\n\2/g' | #m
 ||
 :3
     * ?   ;ps -f e -p #@ | sed -E 's/( )([A-Za-z0-9_]*=)/\n\2/g' | #m

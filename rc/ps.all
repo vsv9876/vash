@@ -4,15 +4,19 @@
 # 
 #
 |+
-|# |-f ps -audx
-|$ |-f ps -dfu -U $LOGNAME
--@2
+|# |-f ps -o state,user,pid,ppid,tpgid,tty,f,wchan,command -e
+|# |-@3
+
+|$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -U $LOGNAME
+|$ |-@2
+
 ||
 #
-|#|-f ps xf -N -f
-|#|-@2
-|$|-f ps af -u $LOGNAME
-|$|-@1
+|# |-f ps -o state,user,pid,ppid,tpgid,tty,f,wchan,command -e
+|# |-@3
+
+|$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -U $LOGNAME
+|$ |-@2
 |-
 
 -7 <user

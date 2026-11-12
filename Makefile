@@ -45,8 +45,12 @@ DOC_FILES = \
 
 MAN_FILES = \
 	vash.1 \
-	vhset.1 \
+	v.1 \
+	vhset.1
 
+
+v.1: vash.1
+	ln -f vash.1 v.1
 
 MAN_DIR = $(DESTDIR)$(DEST)/share/man/man1
 
@@ -136,6 +140,7 @@ install: setup compile $(DESTDIR) $(DEST) $(VISILIB) docinstall maninstall
 
 # rc contains nothing to be clean
 clean:
+	rm -f v.1
 	-cd $(VISI)/bin && rm -f *
 	-cd $(VISI)/lib && rm -f *
 	cd $(VISI)/src && $(MAKE) clean

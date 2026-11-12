@@ -5,14 +5,22 @@
 #
 #
 |+
-|# |-f ps -aud
-|$ |-f ps -udt `tty`
--@2
+#|# |-f ps -elyHf # jA
+#|$ |-f ps -udt `tty`
+|# |-f ps -o state,user,pid,ppid,tpgid,tty,f,wchan,command -u root
+|# |-@3
+|$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -t `tty`
+|$ |-@2
+
 ||
 #
-|# |-f ps gf -t `tty`
-|$ |-f ps f -t `tty`
--@1
+#|# |-f ps gf -t `tty`
+#|$ |-f ps f -t `tty`
+|# |-f ps -o state,user,pid,ppid,tpgid,tty,f,wchan,command -u root
+|# |-@3
+|$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -t `tty`
+|$ |-@2
+
 |-
 
 -7 <all
