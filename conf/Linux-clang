@@ -9,7 +9,8 @@ ASHLIB      = SVR4
 #TERMLIB     = -lncurses
 TERMLIB     = -ltinfo
 
-CC          = clang $(DEBUG) -O3 -std=gnu89 -Wwrite-strings
-##			-std=gnu89 -Wwrite-strings -Wno-implicit-int
+CC          = clang $(DEBUG) -O0 -std=gnu89 -Wwrite-strings
+#			-Wincompatible-pointer-types
+#			-std=gnu89 -Wwrite-strings -Wno-implicit-int
 #
-LINKER      = clang $(DEBUG) 
+LINKER      = clang $(DEBUG)

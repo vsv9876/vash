@@ -17,7 +17,7 @@ TERMLIB     = -ltermcap
 #TERMLIB     = -ltinfo
 
 # checked on MacOSX11.7.Internal.sdk
-CC          = clang $(DEBUG) -std=c89 -Wwrite-strings
+CC          = clang -arch arm64 -arch x86_64 $(DEBUG) -std=c89 -Wwrite-strings
 
-LINKER      = clang $(DEBUG)
+LINKER      = clang -arch arm64 -arch x86_64 $(DEBUG)
 
