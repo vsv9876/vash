@@ -1,41 +1,38 @@
-
 	LINLIB
 
-- inheritance from stty cooked:
-   intr, erase, werase, kill, eof, tstop
+- inheritance from stty cooked: intr, erase, werase, kill, eof, tstop
 
 - revive linlib/visi library as a separate project
 
 - man linlib (en) + actualize russian versions
 
-- fix limit 2..20 for vash linesmax (too hard to implement without linlib refactoring)
+- fix limit 2..20 for vash linesmax (it requires linlib refactoring)
 
 
 	VISI (LBP,VCC,VLBP)
 
 - filler/starter character of line should be [~_#], not limited by [.]
 
-
 	VASH
 
-- substitution check before command execution
-
-- substitution some metasymbols before some internal commands
-
-- export vash flags changed in setup page,
-  on execve() with VASH= environment
-
--+ rescan dir: keep cursor position near last known item,
--- after new rescan keep last item name regarding -@ parameter (item name fragment)
-   // this feature requires more sofisticated comparizon of menu items
-   // (ex., after 'rm -f ##')
+-- optimize rc-files /repeatable commands on different pattern/
 
 -- VASH_LABEL fill from header (1st line) of commands like ps, df, 
    then mark this line in main menu as read-only
- 
--- extended file attributes permissions check,
-   <rwx> unsufficient but never needed
 
+- substitution check before command execution - stop if no selection was made
+
+- substitution some metasymbols before some internal commands
+
+- export vash flags changed in setup page, on execve() with VASH= environment
+
+-+ rescan dir: keep cursor position near:
+  + last known item
+  - after new rescan
+  - after new rescan regarding -@ parameter
+   // it is required more sofisticated comparizon of menu items
+   // (ex., after 'rm -f ##'
+ 
 -- more compact rendering of main menu - maximum width of item
    must be recalculated on every column
    (now common(equal) for all columns since 'comint'-compatible)

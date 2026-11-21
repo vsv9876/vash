@@ -4,7 +4,7 @@
 
 - complete support for 8-bit locales (cause a completion bugs)
 
-- job control and no job control support  
+* job control and no job control support  
 
 - complete code cleanup of wsobj_t (4k string)
 

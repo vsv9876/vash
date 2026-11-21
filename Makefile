@@ -49,23 +49,23 @@ MAN_FILES = \
 	vhset.1
 
 
-v.1: vash.1
-	ln -f vash.1 v.1
-
 MAN_DIR = $(DESTDIR)$(DEST)/share/man/man1
 
-all:	setup compile
-
 help:
-	@echo	'Please, check and edit file '$(BLDCFG)', then'
+	@echo	'Please,'
 	@echo	''
-	@echo	'    make config        # create '$(BLDCFG)''
+	@echo	'    make config        # setup config file "'$(BLDCFG)'"'
 	@echo	'    make install       # compile and prepare binaries for packaging'
 	@echo	'or'
 	@echo	'    make all           # compile only'
 	@echo	'    make clean         # cleanup sources tree'
 	@echo	'    make distclean     # cleanup distribution sources'
 	@echo	'    make showconfig    # print configuration'
+
+all:	setup compile
+
+v.1: vash.1
+	ln -f vash.1 v.1
 
 #@set -x;
 setup:

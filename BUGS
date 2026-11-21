@@ -1,11 +1,12 @@
+      DIFFICULTY IN DIALOGS...
 
-known bugs...
+* actual screen size must be asked before [ok] trap, etc...
 
-# zombie in redirect selection: colors not cleaned
+      KNOWN BUGS...
 
-* progress indicator 'fill cmd -- ####' dumps a core if huge list
+* zombie in redirect selection: colors SEL not cleaned on invocation
 
-* sup.lav page: smth destroy content of '@', after keymacro '=' on ps.rc
+* progress indicator 'fill cmd -- ####' dumps a core on getting huge list
 
 * using ':Fv ls -a' as fill main menu command corrupts some filenames,
   replacing with garbage from parsing rc string chunck
@@ -13,11 +14,3 @@ known bugs...
 * extra reading main menu, for sample std_help.rc
   (but 3rd does not...)
 
-* Build portable binaries
-
-  debian standard terminfo search path:
-	/etc/terminfo:/lib/terminfo:/usr/share/terminfo
-  fedora standard terminfo search path:
-	/etc/terminfo:/usr/share/terminfo
-  so, default environment in debian for static binaries which built in fedora
-  is wrong (but otherwise is perfect !!)

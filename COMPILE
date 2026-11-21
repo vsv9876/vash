@@ -1,13 +1,16 @@
 
-Visual Assistant Shell COMPILE
- and history notes
+    Visual Assistant Shell
+
+        COMPILE
+        and history notes
+
 
 Notes:
   *) manual ./COMPILE.ru is totally obsoleted
   *) now build requires standard libraries
   *) low-level terminal support functions can be found in one of:
 	termcap, tinfo, ncurses
-  *) make sure '-devel' version of libraries installed
+  *) make sure '*-devel' version of libraries installed
   *) static linkage allowed as option but not required
 
 Compile vash-2.1.0 and later
@@ -40,7 +43,7 @@ symlink 'v' to 'bin/v.local' may be used from source directory -
 	$ ./v
 
 You may put an alias to script "v" in your personal profile
-for regular using starting vash from any current directory:
+then starting vash from any current directory:
 	$ v
 
 6.
@@ -58,7 +61,7 @@ NOTE: vash will give an additional prompt waiting debugger connect
 Build installable binary packages (optional).
 
 7.1 RPM build
-    Make sure rpmbuild package installed and working.
+    Make sure 'rpmbuild' package installed and working.
     NOTE: In Fedora resulting package will be in ~/rpmbuild/SRPMS
     (may be vary on a different systems)
 	$ ./MK/srpm.sh
@@ -74,7 +77,7 @@ Build installable binary packages (optional).
     Run script, installable package will be in parent directory:
 	$ ./MK/DEBIAN.sh
 
-    find and install a package: 
+    install a package: 
 	$ sudo dpkg -i ../vash_*.deb
 
 7.3. PKG (FreeBSD) build
@@ -85,7 +88,7 @@ Build installable binary packages (optional).
     then run script:
 	$ ./MK/pkg-fbsd.sh
 
-    use install "../vash*.pkg":
+    install a package:
 	$ sudo pkg install ../vash*.pkg
     
 7.4. PKG (MacOS "Big Sur") build
@@ -98,6 +101,20 @@ Build installable binary packages (optional).
 	$ ./MK/pkg-macos.sh
     use Finder to find "../vash*.pkg" then click on it to install
 
+8. Problem building portable linux binaries 2024 year
+  You may configure static build with commands:
+        $ make clean
+        $ ./configure --static
+        $ make install
+  But keep in mind that binaries which was built in Fedora may be not
+  running under Debian (otherwise is perfect!)
+  The problem is in compiled-in environment 'TERMINFO_DIRS' by default,
+  which may be corrected as below...
+  Debian standard terminfo search path:
+	/etc/terminfo:/lib/terminfo:/usr/share/terminfo
+  Fedora standard terminfo search path:
+	/etc/terminfo:/usr/share/terminfo
+
 
 HISTORICAL NOTEs
 
@@ -105,13 +122,13 @@ Vash was created in the era of DOS and Norton Commander and was inspired
 by the principles underlying it.
 Unlike other similar (norton-like) projects for unix, vash does not
 simply repeat the appearance and behavior of the original.
-Vash does not close or replace the command line. On the contrary,
+Vash does not hide or replace the command line. On the contrary,
 the command line is the main goal of an assistance by the vash,
 facilitating and speeding up operator input.
 
 Screen  mode  interface  of  vash  was implemented with a termcap-based
-linlib library. This library was inspired by some project from CERN 
-then used for real-time applications in 1980x.  Later, library was
+linlib library. This library was inspired by some CERN project
+which was used for real-time applications in 1980x.  Later, library was
 extended with some tools and named visi.
 
 Initially vash was wrote for 16-bit environment  on  DEC PDP-11/23  and
@@ -131,7 +148,7 @@ In modern  time  project  development  was  reactivated  not  observing
 comparable tools. Then prepared for wide publication under free license.
 
 Finally, name VASH was assigned to this program avoiding confusion with
-/bin/ash, again shell. (now 'again shell' named 'dash' jfyi)
+/bin/ash, again shell. (jfyi, now 'again shell' named 'dash')
 
 Most  of  previouse versions was adopted for 32-bit architectures and supported
 only 8-bit encoding charsets.  Native 64-bit support added since 2019.
@@ -149,5 +166,4 @@ and become more complex comparing with compact and clear initial
 implementation for ASCII-based 8-bit encodings in the late of 1980.
 
 2024-03-09 -- vsv
-2026-05-20 -- vsv
-
+2026-11-12 -- vsv
