@@ -23,9 +23,9 @@ extern  IN_PORTS in_help[];
 
 extern const char   *vexdir;  /* Каталог вынесенных описаний страниц */
 
-static hlppmt(i, phelp)
+static void hlppmt(i, phelp)
 int i;
-LINE *phelp;
+void *phelp;
 {
 	char tmps[80];
 	sprintf(tmps,
@@ -40,21 +40,21 @@ w_help(page)
 /*--------------------------------*/
 /* ПОКАЗАТЬ СПРАВОЧНУЮ ИНФОРМАЦИЮ */
 /*--------------------------------*/
-const LINE    *page;
+void    *page;
 {
 	char tmps[200];
     const char *pages[3];
     LINE *phelp = (LINE *)NULL;
     register int i;
 
-    pages[1] = page != (LINE *)0 ? (void *)page : phelp0;
+    pages[1] = page != (void *)0 ? page : phelp0;
     pages[2] = phelp0;
 
     for (i = 1; i> 0; ) {
 		if (i > 2)  i = 1;
 		er_pag();
 		if(pages[i]) {
-			if(phelp = b_page(vexdir, pages[i], in_help)) {
+			if((phelp = b_page(vexdir, pages[i], in_help)) != NULL) {
 				w_page(phelp);
 				d_page(phelp);
 				hlppmt(i, pages[i]);

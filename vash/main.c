@@ -184,11 +184,12 @@ int ok;
 
 /*ARGSUSED*/
 void onintr(signo)
+int signo;
 {
 	onexit(1);
 	printf("\n(%-d)bye\n", signo);
 	fflush(stdout);
-	exit(1);
+	/*exit(1);*/
 }
 
 #if 0 /*on_onintr()*/
@@ -345,6 +346,7 @@ LFRAME lfmain = { 0 };
 
 /*ARGSUSED*/
 void sigwinch(signo)
+int signo;
 {
 	if (0 != gtty_sz()) {
 		return;
@@ -402,7 +404,7 @@ static  LINE tmplate =
 char    *itms1[ITMMAX+1];       /* УКАЗАТЕЛИ НА ПУНКТЫ ГЛАВНОГО МЕНЮ */
 
 /**/
-cfill(argc, argv)
+void cfill(argc, argv)
 int argc;
 char **argv;
 {
@@ -494,7 +496,7 @@ char **inp;
 void parsopt(s)
 char *s;
 {
-	char linenoa[4];
+	/*char linenoa[4];*/
 	int cmode, c;
 	char *envash;
 
@@ -523,13 +525,15 @@ char *s;
 	sigwinch(0);
 }
 
-main(argc, argv)
+int main(argc, argv)
 int argc;
 char **argv;
 {
 	static
 	const char *stdopts =  /* default compiled options */
-			"+spwc HS J l8 b1";
+			/*"+spwc HS J l8 b1"*/
+			"+spwT l8 b1"
+		;
 	/*char *envsup;   /* environment VASH= options */
 	char *envopts;
 	int c;
@@ -543,7 +547,7 @@ char **argv;
 	/*char *s;*/
 	if ((s = getenv("VASH_DEBUG")) != NULL) {
 		fprintf(stdout, "--> [%d] ready to debug, Please, press <Enter> to continue ", getpid());
-		fscanf(stdin, "%c", &ch);
+		fscanf(stdin, "%lc", &ch);
 	}
 #endif
 	if (!setlocale(LC_CTYPE, "")) {
@@ -558,7 +562,7 @@ char **argv;
 
 	vash_ini();
 
-	v.argv0 = argv0 = *argv;
+	v.argv0 = linctl.argv0 = *argv;
 
 	/* setup extra directory for all working files library, vashrc will be found in that place */
 	if ((s = getenv("VASH_PATH")) != (char *)0)
@@ -578,13 +582,6 @@ char **argv;
 	envopts = getenv("VASH");
 	if (envopts != NULL)
 		parsopt(envopts);
-
-	/*Cfill_o = */u8o_init((u8sobj_t *)Cfill_o, CFILL_MAX); /*malloc*/
-	if (Cfill_o == NULL) {
-		fprintf(stderr, "Can't get extra memory");
-		exit (1);
-	} else
-		Cfill = ((u8sobj_t *)Cfill_o)->u8s;
 
    	for (argc--, argv++; argc > 0; argc--, argv++) {
    		c = *argv[0];
@@ -631,14 +628,6 @@ args_done:
     if (v.home != NULL /*(char *)0*/) {
 		cmdhget(1);
 	}
-
-    /*TODO: убрать все про tmpflnm*/
-    /*  tmpflnm = "/tmp/ash.tmp";        /* получить имя временного файла */
-    tmpfd = mkstemp(tmpflnm);      /* получить имя временного файла */
-    if (tmpfd >= 0) {
-    	close(tmpfd);
-    	unlink(tmpflnm);
-    }
 
 	/* main menu init. */
 	clm._itms   = &itms1[0];

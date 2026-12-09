@@ -1,24 +1,25 @@
+#include <stddef.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <ctype.h>
 #include "line.h"
 #include "linebp.h"
 
-char    sbbs[100]={0};   /* ПОДСТРОКА ДЛЯ ВСЯКОЙ МЕЛОЧИ */
-char     ss[300]={0};   /* ВРЕМЕННАЯ СТРОКА ДЛЯ ВВОДА ИЗ ФАЙЛА */
-char    *ssp  =0;       /* ТЕКУЩЕЕ ПОЛОЖЕНИЕ В ЭТОЙ СТРОКЕ */
+char    sbbs[U8_STRBUF] = {0};   /* ПОДСТРОКА ДЛЯ ВСЯКОЙ МЕЛОЧИ */
+char     ss[U8_STRBUF] = {0};   /* ВРЕМЕННАЯ СТРОКА ДЛЯ ВВОДА ИЗ ФАЙЛА */
+char    *ssp  = 0;       /* ТЕКУЩЕЕ ПОЛОЖЕНИЕ В ЭТОЙ СТРОКЕ */
 
 LINE_H  lhd = {0};      /* ЗАГОЛОВОК ОПИСАНИЯ СТРАНИЦЫ */
-LINE    *linep=0;       /* МЕСТО ДЛЯ РАЗМЕЩЕНИЯ ВСЕЙ СТРАНИЦЫ */
+LINE    *linep = 0;       /* МЕСТО ДЛЯ РАЗМЕЩЕНИЯ ВСЕЙ СТРАНИЦЫ */
 
 char    *hps = 0;       /* КУЧА СТРОК */
 char    *hpsp= 0;       /* ТЕКУЩЕЕ ПОЛОЖЕНИЕ В КУЧЕ ДЛЯ ЗАНЕСЕНИЯ */
 
-linptr_t nmi = 0;      /* ТЕКУЩИЙ ИНДЕКС ИМЕН */
+size_t   nmi = 0;      /* ТЕКУЩИЙ ИНДЕКС в списке ИМЕН */
 char    *nms = 0;      /* ТАБЛИЦА ИМЕН АДРЕСОВ ДЛЯ ШЛЮЗ-ТАБЛИЦЫ */
 
-char i_fnam[100];       /* ИМЯ ВХОДНОГО ФАЙЛА */
-char o_fnam[100];       /* ИМЯ ВЫХОДНОГО ФАЙЛА */
+char i_fnam[U8_STRBUF];       /* ИМЯ ВХОДНОГО ФАЙЛА */
+char o_fnam[U8_STRBUF];       /* ИМЯ ВЫХОДНОГО ФАЙЛА */
 
 static  int     s_count;        /* СЧЕТЧИК СТРОК */
 
@@ -26,7 +27,7 @@ static  int     s_count;        /* СЧЕТЧИК СТРОК */
 /* ПОСТРОИТЬ ПОЗИЦИОННЫЕ ПАРАМЕТРЫ */
 /*---------------------------------*/
 
-bld_pos(line)
+void bld_pos(line)
 LINE    *line;
 {
 	char *f_sbbs();
@@ -50,7 +51,7 @@ LINE    *line;
 /* ЗАПОЛНИТЬ АДРЕСНЫЕ ПАРАМЕТРЫ */
 /*------------------------------*/
 
-bld_c(line)             /* КОММЕНТАРИИ */
+void bld_c(line)             /* КОММЕНТАРИИ */
 LINE  *line;
 {
 	char   bld_flg();
@@ -63,7 +64,7 @@ LINE  *line;
 	line->varl = bld_par("");
 }
 
-bld_g(line)             /* ОБЩИЙ СЛУЧАЙ */
+void bld_g(line)             /* ОБЩИЙ СЛУЧАЙ */
 LINE  *line;
 {
 	char   bld_flg();
@@ -80,11 +81,11 @@ LINE  *line;
 /*-----------------------------*/
 /* ПОСТРОИТЬ ОПИСАНИЕ СТРАНИЦЫ */
 /*-----------------------------*/
-linebp(i_fp)
+void linebp(i_fp)
 FILE   *i_fp;
 {
 	register int c;
-	register linptr_t i;
+	register int/*linptr_t*/ i;
 	LINE    *line;          /* РАБОЧИЙ УКАЗАТЕЛЬ */
 
 	s_count = 0;
@@ -192,7 +193,7 @@ bld_flg()
 {
 	char    *f_sbbs();
 	int     flg;
-	register c;
+	int c;
 	register char *s;
 
 	ssp = f_sbbs( ssp );
@@ -248,14 +249,14 @@ bld_flg()
 /*----------------------------*/
 /* ПРОВЕРИТЬ, ИЗВЕСТНО ЛИ ИМЯ */
 /*----------------------------*/
-tst_nm( s )
+size_t tst_nm( s )
 char  *s;
 {
-	register int i;
+	register size_t i;
 	register char *p;
 
-	for(p=nms, i=0; i<nmi; p += 8, i++) {
-			if(strncmp(p, s, 6) == 0)
+	for(p=nms, i=0; i<nmi; p += LH_NAMELEN/*8*/, i++) {
+			if(strncmp(p, s, (LH_NAMELEN - 1)/*6*/) == 0)
 				return( i );
 		}
 	return( 0 );
@@ -264,17 +265,17 @@ char  *s;
 /*-------------------------*/
 /* ПОМЕСТИТЬ ИМЯ В ТАБЛИЦУ */
 /*-------------------------*/
-int
-put_nm( s )
+size_t put_nm( s )
 char  *s;
+
 {
 	register char *p;
 
-	p = nms + (nmi * 8);
-	strncpy(p, s, 6);
-	lhd.lh_names += 8;
+	p = nms + (nmi * LH_NAMELEN);  /*8*/
+	strncpy(p, s, (LH_NAMELEN - 1)); /*6*/
+	lhd.lh_names += LH_NAMELEN;    /*8*/
 	nmi += 1;
-	return( nmi-1 );
+	return( nmi - 1 );
 }
 
 /*--------------------------*/
@@ -284,7 +285,7 @@ char *
 bld_par(argstr)
 char    *argstr;
 {
-	register i;
+	register size_t i;
 	static char *argp;
 	char    *p;
 	char    *sav_hpsp;
@@ -326,7 +327,7 @@ char    *argstr;
 			lhd.lh_heaps += 1;
 		}
 		/* ВЕРНУТЬ СМЕЩЕНИЕ ОТ НАЧАЛА КУЧИ + 2048 */
-		ret_s = (char *)(sav_hpsp - hps + (linptr_t)2048);
+		ret_s = (char *)(sav_hpsp - hps + (ptrdiff_t)IN_HEAP_OFSET/*2048*/);
 
 	}
 	/* ИНАЧЕ ЭТО ИМЯ АДРЕСА ДЛЯ ШЛЮЗ-ТАБЛИЦЫ */
@@ -348,12 +349,12 @@ ret_ret:
 /*---------------------*/
 /* ЗАПОЛНИТЬ ПОДСТРОКУ */
 /*---------------------*/
-char *
-f_sbbs( ispp )
-register char *ispp;
+char *f_sbbs( char *ispp );
+char *f_sbbs( ispp )
+char *ispp;
 {
 
-	register int i;
+	register size_t i;
 
 	while( isspace(*ispp) ) {
 		ispp++;
@@ -362,7 +363,7 @@ register char *ispp;
 	while( (isspace(*ispp) == 0) && (i < 6) ) {
 		sbbs[i++] = *ispp++;
 	}
-	while( i<8 )
+	while( i < LH_NAMELEN/*8*/ )
 		sbbs[i++] = 0;
 
 	return( ispp );
@@ -372,14 +373,14 @@ register char *ispp;
 /*------------*/
 /*   main     */
 /*------------*/
-main(argc, argv)
+int main(argc, argv)
 int		argc;
 char    *argv[];
 {
-	register linptr_t i;
+	register size_t i;
 	register char *s;
 	register int   c;
-	linptr_t     *ip;
+	ptrdiff_t     *ip;
 	FILE *i_fp, *o_fp;
 	FILE *fopen();
 
@@ -404,19 +405,21 @@ char    *argv[];
 	}
 
 	/* ЗАПРОСИТЬ ПАМЯТЬ ДЛЯ ОПИСАНИЯ СТРАНИЦЫ */
-	if((linep = calloc(1000, sizeof(LINE))) == NULL ) {
+	if((linep = calloc(1024, sizeof(LINE))) == NULL ) {
 		printf("No memory for LINE...\n");
 		exit(1);
 	}
-	/* ЗАПРОСИТЬ ПАМЯТЬ ДЛЯ КУЧИ СТРОК */
-	if((hps = malloc(4000)) == NULL ) {
+	/* ЗАПРОСИТЬ ПАМЯТЬ ДЛЯ КУЧИ СТРОК -- TODO wtf 4000 wtf 8*/
+	/* 4000 - это примерно один экран 80*24 символов,
+	 * но иногда понадобится больше - сколько?*/
+	if((hps = calloc(4000, 8)) == NULL ) {
 		printf("No memory for HEAP...\n");
 		exit(1);
 	}
 	hpsp = hps;
 
 	/* ЗАПРОСИТЬ ПАМЯТЬ ДЛЯ ТАБЛИЦЫ ИМЕН */
-	if((nms = calloc(200, 8)) == NULL ) {
+	if((nms = calloc(500, LH_NAMELEN/*8*/)) == NULL ) {
 		printf("No memory for NAMTAB...\n");
 		exit(1);
 	}

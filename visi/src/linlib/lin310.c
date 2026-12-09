@@ -137,7 +137,7 @@ int u8nopass = 0; /* pass ascii-only -- flag from setup */
 kbcod r_key()
 {
 	register kbcod cod ; /* next byte from input stream */
-	register pars ;         /* k_pars() = */
+	register int pars ;         /* k_pars() = */
 
 	cod = ttyinp();
 

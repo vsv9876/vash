@@ -26,7 +26,7 @@
 -3 env
 -4 QUIT
 -5 TERM
-# -6 
+-6 STOP
 # -7 >ps.all
 -8 KILL
 ###-9 setup
@@ -43,7 +43,7 @@
 :U3
 |+
 :3
-    * ?   ;ps -Eww -p #@ | sed -E 's/( )([A-Za-z0-9_]*=)/\n\2/g' | #m
+    * ?   ;ps eww -p #@ | sed -E 's/( )([A-Za-z0-9_]*=)/\n\2/g' | #m
 ||
 :3
     * ?   ;ps -f e -p #@ | sed -E 's/( )([A-Za-z0-9_]*=)/\n\2/g' | #m
@@ -61,10 +61,10 @@
     * -   kill -15 #$
     * +   kill -15 ##
 
-#:U6
-#:6
-#    * -   :kill -0 #@
-#    * +   kill -0 ##
+:U6
+:6
+    * -   ;kill -STOP #@
+    * +   kill -STOP ##
 
 #:U7
 #:7
@@ -84,10 +84,12 @@
        
 ### list processes in long verbose format
 :L
-|+|  * -   :ps -lwwp #@
+|+|
+    * -   :ps -lwwp #@
     * +   :ps -lwwp #,
-|||  * -   :ps -fll -p #@
-    * +   :ps -fll -q #,
+|||
+    * -   :ps -flww -p #@
+    * +   :ps -flww -p #,
 |-
 
 #:=

@@ -17,15 +17,26 @@
 
 #define WSMAX 300
 
-/*char    Cfill[STRBUF] = "";*/
-/*u8char_t Cfill_x[2048+4];*/
-/*volatile */
-char/*u8sobj_t*/
-	Cfill_o[U8_STRBUF + 4] = "";	/* real initialisation will done in main.c */
-char     *Cfill;			/*fill main view command*/
-char    Crepf[STRBUF] = "";	/*reference file*/
-char    Csubs[STRBUF] = "";	/*substitution rule*/
+char Cfill_s[U8_STRBUF+4] =
+{ hdr_u8sobj(U8_STRBUF), 'X', 'X', 'X', '\0' } ; /*declared by macro*/
+
+char *Cfill = &Cfill_s[3];
+
+/*char *Cfill = NULL;*/
+char    dummy0[16];
+char    dummy1[16];
+char    dummy2[16];
+char    dummy3[16];
+char    dummy4[16];
+char    dummy5[16];
+char    dummy6[16];
+char    dummy7[16];
+char    dummy8[16];
+char    dummy9[16];
+
 char    Coutf[STRBUF] = ""; /*not used anymore*/
+char    Crepf[STRBUF];/* = "";	/*reference file*/
+char    Csubs[STRBUF] = "";	/*substitution rule*/
 
 /*NOXSTR*/
 static  char dummy[] = "";
@@ -36,22 +47,33 @@ struct  keycaps {
 	char   *kc_cap;         /* Название действия для панели */
 	}
 	keys0[11] = {
-		{ '1', dummy },
-		{ '2', dummy },
-		{ '3', dummy },
-		{ '4', dummy },
-		{ '5', dummy },
-		{ '6', dummy },
-		{ '7', dummy },
-		{ '8', dummy },
-		{ '9', dummy },
-		{ '0', dummy },
+		{ '1', dummy1 },
+		{ '2', dummy2 },
+		{ '3', dummy3 },
+		{ '4', dummy4 },
+		{ '5', dummy5 },
+		{ '6', dummy6 },
+		{ '7', dummy7 },
+		{ '8', dummy8 },
+		{ '9', dummy9 },
+		{ '0', dummy0 },
 		{ 0,   (char *)0 },
 	};
 
 struct  keycaps *keyonp = keys0;        /* "горячие" клавиши */
 
-keyshow(yes)
+/*
+ * replacement for locale-dependent routines
+ */
+static int is_spce(char c)
+{
+	if (c == ' ' || c == '\t' || c == '\r' || c == '\n')
+		return(1);
+	return(0);
+}
+#define isspace is_spce
+
+void keyshow(yes)
 int yes;
 {
 	register struct keycaps *k;
@@ -168,7 +190,7 @@ setdef(s)
 register char *s;
 {
 	register int i;
-	register char *p;
+	/*static */ char *p;
 
 	switch(*s) {
 	case '0': case '1': case '2': case '3': case '4':
@@ -179,20 +201,28 @@ register char *s;
 		s = skipsp(s);
 		apndstr(s, 1);
 		break;
-	case 'f': case 'i': case 'o': case '@': case ':': case 'p':
+	case ':': case 'p': case 'f': case 'i': case 'o': case '@':
 		switch (*s++) {
 		case ':': p = rcopts; break;
 		case 'p': p = pmtbuf; break;
 		case 'f': p = Cfill; break;
-		case 'i': p = Crepf; break;
-		case 'o': p = Coutf; break;
-		case '@': p = Csubs; break;
+		case 'i': p = &Crepf[0]; break;
+		case 'o': p = &Coutf[0]; break;
+		case '@': p = &Csubs[0]; break;
 		}
 		s = skipsp(s);
+
+		*p = '\0';
 		if (*s) {
 			/* trim line, clear last '\n' */
-			strcpy(p, s); p[strlen(s)-1] = '\0';
-		} else  *p = '\0';
+			strcpy(p, s);
+			/*p[strlen(s)-1] = '\0';*/
+			do {
+				if (*p == '\n')
+					*p = '\0';
+			} while(*p++ != '\0');
+		}
+
 		break;
 	default:
 		return(0);
@@ -200,7 +230,7 @@ register char *s;
 	return(1);
 }
 
-kt1tune(kt1x)
+void kt1tune(kt1x)
 register int kt1x;
 {
 	register int i;

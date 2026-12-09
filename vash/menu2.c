@@ -93,7 +93,7 @@ char *mfile;
 	return(1);
 }
 
-menu2u(cmdlbl)
+int menu2u(cmdlbl)
 /*
  * Диалог меню, запись командного файла.
  */
@@ -167,6 +167,7 @@ char *cmdlbl;   /* вывеска для показа вместо выполн�
 			break;
 		}
 	}
+	return(1);
 }
 
 static  LINE tmplate =

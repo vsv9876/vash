@@ -50,7 +50,8 @@ static  u8char_t tmps[4 * STRSIZE] = "";
 
 #define TXT_CO 20
 
-static sout()
+static void sout(void);
+static void sout()
 {
 	unsigned char *s;
 
@@ -63,7 +64,8 @@ static sout()
 	cp_fet();
 }
 
-static sout3()
+static void sout3(void);
+static void sout3()
 {
 	extern SCRN scrn;
 /*	char *wcs;*/
@@ -87,7 +89,8 @@ static sout3()
 
 }
 
-static e_tst(size)
+static kbcod e_tst(int);
+static kbcod e_tst(size)
 int size;
 {
 	static int curpos = 0;
@@ -158,7 +161,7 @@ int p_suputf8()
     if (once) {
     	once = 0;
         cline = suputf8;      /* УСТАНОВИТЬ В НАЧАЛО СТРАНИЦЫ */
-    	wcscpy(wcs_save, wcso.wcs);
+    	wcscpy(wcs_save, wcso.wcs); /*refresh test data*/
     	strcpy(u8s_save, u8so.u8s);
     	strcpy(u8s_0, u8s);
     }
@@ -194,7 +197,9 @@ int p_suputf8()
 			/*NOBREAK*/
 			return(1);
 			break;
-		default:   /* w_emsg("");     /* clear err msg */
+		default:
+			/* w_emsg("");     /* clear err msg */
+			break;
 		}
     }
     return(1);

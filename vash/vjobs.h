@@ -15,7 +15,6 @@
 
 #include <unistd.h>
 #include <termios.h>
-#include <line.h>
 #include <signal.h>
 #include <sys/wait.h>
 

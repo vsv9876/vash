@@ -39,6 +39,7 @@
  * РАБОТА С ВНЕШНИМИ ОПИСАНИЯМИ СТРАНИЦ
  */
 
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -46,13 +47,19 @@
 #include "linebp.h"
 
 LINE_H  lhd = {0};    /* МЕСТО ДЛЯ СЧИТЫВАНИЯ ЗАГОЛОВКА */
-static  char **atabp = NULL;   /* ТАБЛИЦА АДРЕСОВ ДЛЯ НАСТРОЙКИ line[] */
-static  LINE *lineb = NULL;     /* УКАЗАТЕЛЬ НА СТРАНИЦУ, РЕЗ-ТАТ РАБОТЫ */
-	char exname[8] = { 0 };       /* ИМЯ ИЗ ВНЕШНЕГО ОПИСАНИЯ */
-static  linptr_t maxid = 0;     /* МАКС. НОМЕР ИМЕНИ ДЛЯ ПОДСТАНОВКИ */
+
+/*static  char **atabp = NULL;   /* ТАБЛИЦА АДРЕСОВ ДЛЯ НАСТРОЙКИ line[] */
+static  void   **lhname = NULL;
+static  LINE    *bpage = NULL;     /* УКАЗАТЕЛЬ НА СТРАНИЦУ, РЕЗ-ТАТ РАБОТЫ */
+static  char     exname[LH_NAMELEN/*8*/]        /* ИМЯ ИЗ ВНЕШНЕГО ОПИСАНИЯ */
+						= { 0 };
+static  int maxid = 0;     /* МАКС. НОМЕР ИМЕНИ ДЛЯ ПОДСТАНОВКИ */
 
 static int errflg = 0;     /* ФЛАГ ОШИБКИ НАСТРОЙКИ АДРЕСА */
-static err_l(line)
+
+static void err_l(LINE *);
+
+static void err_l(line)
 LINE *line;
 {
 	if( errflg ) {
@@ -61,47 +68,47 @@ LINE *line;
 		line->cvts = 0;
 		line->cvtf = 0;
 		line->test = 0;
-		line->varl = "<!>";
+		line->varl = "#!#";
 	}
 }
 
 void
-d_page(llll)
+d_page(pg)
 /*---------------------*/
 /* УНИЧТОЖИТЬ СТРАНИЦУ */
 /*---------------------*/
-LINE *llll;
+LINE *pg;
 {
-	free( llll );
+	free( pg );
 }
 
-static char *
-adj_ptr( s )
+static void *adj_ptr(char *);
+static void *adj_ptr( s )
 /*---------------------*/
 /* НАСТРОИТЬ УКАЗАТЕЛЬ */
 /*---------------------*/
 char  *s;
 {
-	register linptr_t u;
-	char   *rets;
+	size_t u;
+	void   *rets;
 
-	u = (linptr_t)s;
+	u = (size_t)s;
 
 	if(u == 0)
 		return( NULL );
 	if(u<maxid) {
-		if( atabp[u] == (char *)(~0) ) {
+		if( lhname[u] == (/*char*/ptrdiff_t *)(~0) ) {
 			errflg = 1;
 		} else {
 			/* АДРЕС ПОДСТАВЛЯЕТСЯ ИЗ ТАБЛИЦЫ */
-			rets = atabp[u];
+			rets = lhname[u];
 		}
 	} else {
 		/* АДРЕС СТРОКИ ИЗ ВНЕШНЕГО ОПИСАНИЯ */
-		u -= 2048;             /* УБРАТЬ КОМПЕНСАЦИЮ */
+		u -= IN_HEAP_OFSET/*2048*/;             /* УБРАТЬ КОМПЕНСАЦИЮ */
 		u += (lhd.lh_lines);   /* СМЕЩ. ОТ line */
-		u += (linptr_t)(lineb); /* БАЗА */
-		rets = (char *)u;
+		u += (size_t/*void **/)(bpage); /* БАЗА */ /*may be integer constant, example 1 */
+		rets = (void *)u;
 	}
 	return( rets );
 }
@@ -115,10 +122,15 @@ LINE *line;
 {
 	/*char    *adj_ptr();*/
 
-	line->cvts =         adj_ptr( (char *)line->cvts );
-	line->cvtf = (void *)adj_ptr( (char (*)())line->cvtf );
-	line->test = (void *)adj_ptr( (char (*)())line->test );
-	line->varl =         adj_ptr( (char *)line->varl );
+	line->cvts =             adj_ptr( (char *)line->cvts );
+	line->varl =             adj_ptr( (char *)line->varl );
+#if 0
+	line->cvtf = (void *)    adj_ptr( (char (*)())line->cvtf );
+	line->test = (void *)    adj_ptr( (char (*)())line->test );
+#else
+	line->cvtf =     adj_ptr( (char *)line->cvtf );
+	line->test =     adj_ptr( (char *)line->test );
+#endif
 }
 
 
@@ -133,10 +145,10 @@ const IN_PORTS *ports;        /* ТАБЛИЦА ИМЕН УКАЗАТЕЛЕЙ */
 {
 	register LINE *line;
 	int      j;
-	linptr_t i;
+	int i;
 	register char *s;
 	int      c;
-	linptr_t count;
+	int count;
 	FILE   *fp;
 	IN_PORTS *in_pp;
 #ifdef RETRO
@@ -157,89 +169,91 @@ const IN_PORTS *ports;        /* ТАБЛИЦА ИМЕН УКАЗАТЕЛЕЙ */
 		return(NULL);
 	}
 #endif
-	/* ОТКРЫТЬ ФАЙЛ ОПИСАНИЯ НА ЧТЕНИЕ */
-	if((fp=dafopen(fnam, libnam, "rb")) == NULL) {
-		return(NULL);
+	/* 1st open of 'fdata' */
+	if ((fp = dafopen(fnam, libnam, "rb")) == NULL) {
+		return (NULL);
+	} else {
+		/* read header only */
+		s = (char*) &lhd;
+		for (i = 0; i < sizeof(LINE_H); i++) {
+			if ((c = fgetc(fp)) == EOF)
+				break;
+			else
+				*s++ = c;
+		}
+		fclose(fp); /* БУФЕР ОСВОБОЖДАЕТСЯ */
 	}
-
-	/* ПРОЧИТАТЬ ЗАГОЛОВОК */
-	s = (char *) &lhd;
-	for(i=0; i<sizeof(LINE_H); i++) {
-		if ((c=fgetc(fp)) == EOF)  break;
-		else                      *s++ = c;
-	}
-	fclose(fp);     /* БУФЕР ОСВОБОЖДАЕТСЯ */
-
-	/*  ТЕПЕРЬ ВСЕ ПО ПОРЯДКУ (НАИЛУЧШАЯ СТРАТЕГИЯ malloc & free) */
+	/*  ТЕПЕРЬ ВСЕ ПО ПОРЯДКУ */
+	/*2nd open of file - read all parts in order*/
 
 	/* ЗАПРОСИТЬ ПАМЯТЬ ДЛЯ line[] И heaps */
 	count = lhd.lh_lines + lhd.lh_heaps;
-	lineb = (LINE *)malloc(count);
-	if ( lineb == NULL ) {
+	bpage = (LINE *)malloc(count);
+	if ( bpage == NULL ) {
 		fclose(fp);
 		return(NULL);
 	}
 
 	/* СНОВА ОТКРЫТЬ ФАЙЛ ОПИСАНИЯ НА ЧТЕНИЕ */
-	if((fp=dafopen(/*b_pgnm*/fnam, libnam, "rb")) == NULL) {
-		free(lineb);
+	if((fp = dafopen(fnam, libnam, "rb")) == NULL) {
+		free(bpage);
 		return(NULL);
 	}
 	/* ПРОПУСТИТЬ ЗАГОЛОВОК */
-	for(i=0; i<sizeof(LINE_H); i++) {
-		if ((c=fgetc(fp)) == EOF)  break;
+	for(i = 0; i < sizeof(LINE_H); i++) {
+		if ((c = fgetc(fp)) == EOF)  break;
 	}
 
 	/* ПРОЧИТАТЬ line И heaps */
-	s = (void *)lineb;
-	for(i=0; i<count; i++) {
-		if ((c=fgetc(fp)) == EOF)  break;
+	s = (void *)bpage;
+	for(i = 0; i < count; i++) {
+		if ((c = fgetc(fp)) == EOF)  break;
 		else                      *s++ = c;
 	}
 
 	/* ЗАПРОСИТЬ ПАМЯТЬ НА ТАБЛИЦУ АДРЕСОВ */
 /*--TODO	atabp = (linptr_t *)malloc( lhd.lh_names); */
-	atabp = (char **)malloc( lhd.lh_names);
-	if ( atabp == NULL ) {
+	lhname = (void **)malloc( lhd.lh_names);
+	if ( lhname == NULL ) {
 		fclose(fp);
-		free(lineb);
+		free(bpage);
 		return(NULL);
 	}
 
 	/* ПОСТРОИТЬ ТАБЛИЦУ АДРЕСОВ */
 		/* МАГИЧЕСКОЕ 8 - ДЛИНА ИМЕНИ С НУЛЯМИ ВО ВНЕШ. ОПИСАНИИ */
-	maxid = (linptr_t)((lhd.lh_names)/8);
+	maxid = (ptrdiff_t)((lhd.lh_names)/LH_NAMELEN/*8*/);
 	for(i=0; i < maxid; i++) {
 
 		/* ЧИТАТЬ ОЧЕРЕДНОЕ ИМЯ */
 		s = exname;
-		for(j=0; j<8; j++) {
-			if ((c=fgetc(fp)) == EOF)  break;
+		for(j = 0; j < LH_NAMELEN/*8*/; j++) {
+			if ((c = fgetc(fp)) == EOF)  break;
 			else                      *s++ = c;
 		}
 		/* НАЙТИ ДЛЯ НЕГО АДРЕС ПО ШЛЮЗ-ТАБЛИЦЕ */
-		atabp[i] = (char *)(~0);
-		for(in_pp=ports; in_pp->in_name; in_pp++) {
-			if(strcmp(in_pp->in_name, exname) == 0) {
-				atabp[i] = in_pp->in_addr;
+		lhname[i] = (char *)(~0);
+		for(in_pp = ports; in_pp->in_name; in_pp++) {
+			if(strncmp(in_pp->in_name, exname, LH_NAMELEN) == 0) {
+				lhname[i] = in_pp->in_addr;
 				break;
 			}
 		}
 	}
 	/* НАСТРОИТЬ УКАЗАТЕЛИ В ПРЕДЕЛАХ lineb[] */
 
-	for(line=lineb; line->size; line++) {
+	for(line=bpage; line->size; line++) {
 		errflg = 0;
 		adj_lin(line);
 		err_l(line);
 	}
 
 	/* ВЕРНУТЬ СИСТЕМЕ ПАМЯТЬ ОТ ТАБЛИЦЫ АДРЕСОВ */
-	free( atabp );
+	free( lhname );
 
 	/* --- ЗАКРЫТЬ ФАЙЛ --- */
 	fclose(fp);
 
 	/* --- ВЕРНУТЬ УКАЗАТЕЛЬ НА СТРАНИЦУ --- */
-	return(lineb);
+	return(bpage);
 }

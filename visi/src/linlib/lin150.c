@@ -163,12 +163,12 @@ void w_str(s)
 const char *s;
 {
 
-	for(; *s; s++) {
+	for(; *s != '\0'; s++) {
 		w_chr(*s);
 	}
 }
 
-w_strn(s, n)
+void w_strn(s, n)
 /*---------------------------------------------------*/
 /* ВЫДАТЬ СТРОКУ ЗАДАННОЙ ДЛИНЫ, ДОПОЛНИТЬ ПРОБЕЛАМИ */
 /*---------------------------------------------------*/
@@ -185,8 +185,8 @@ register int n;
 /*------------------------------------------*/
 /* выдать символ с частичной перекодировкой */
 /*------------------------------------------*/
-w_chr(c)
-int c;
+void w_chr(c)
+char c;
 {
 	extern SCRN scrn;
 	extern int osgflg;
@@ -220,26 +220,25 @@ int c;
 #else
 	oc = c;
 #endif /* DEMOS2CYR */
-#ifdef  ASCII7
-	oc &= 0177;
-#else
+
 	oc &= 0xFF;
-#endif
+
 	/* if byte is a part of UTF-8, advance cursor position only on 1st one */
 	if (linctl.mb_cur_max == 1) {
 		/* single-byte encoding is active */
 		scrn.sc_co += 1;
 	} else {
-		/* 1st byte of UTF-8 symbol or ASCII symbol */
+		/* ASCII symbol or 1st byte of UTF-8 symbol */
+		/*((only single-column symbols counted))*/
 		if (oc <= 0177 || (oc & 0xC0) != 0x80)
 			scrn.sc_co += 1;
 	}
 	/* prevent write_out(printing) outside of logical frame */
 	if (
-			scrn.sc_li <= (lframe->baseli + lframe->maxli)
-			&& scrn.sc_li > lframe->baseli
-			&& scrn.sc_co <= (lframe->baseco + lframe->maxco)
-			&& scrn.sc_co > lframe->baseco
+			(scrn.sc_li <= (lframe->baseli + lframe->maxli))
+			&& (scrn.sc_li > lframe->baseli)
+			&& (scrn.sc_co <= (lframe->baseco + lframe->maxco))
+			&& (scrn.sc_co > lframe->baseco)
 	   )
 	{
 		w_putc( oc );

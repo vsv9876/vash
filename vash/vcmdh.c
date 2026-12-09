@@ -12,6 +12,7 @@
  * ТОЛЬКО УНИКАЛЬНЫЕ КОМАНДЫ.
  */
 
+#include <stddef.h>
 #include <sys/types.h>
 #include <sys/stat.h>
 
@@ -24,27 +25,30 @@
 #include "assist.h"
 
 #ifdef TINYSMALL
-#define CMDB 512        /* РАЗМЕР БУФЕРА КОМАНД */
-#define CMDP 40         /* КОЛИЧЕСТВО КОМАНД В БУФЕРЕ */
+#define CMDBUF_SZ 512        /* РАЗМЕР БУФЕРА КОМАНД */
+#define CMD_TOTAL 40         /* КОЛИЧЕСТВО КОМАНД В БУФЕРЕ */
 /*#define CMDHL 8         /* КОЛИЧЕСТВО КОМАНД В МЕНЮ НА ЭКРАНЕ */
 #else
-#define CMDP 80                /* command power of buffer */
-#define CMDB (CMDP * MAXLICO)  /* 8192 */      /* command buffer size */
+#define CMD_TOTAL 80                    /* command cache total maximum */
+#define CMDBUF_SZ (CMD_TOTAL * MAXLICO) /* 8192 */ /* command buffer size */
 #endif /* TINYSMALL */
 
 /*extern char *homedir;*/
 /*extern int histsn;*/
 
-static  char    cmdbuf[CMDB+1];   /* БУФЕР КОМАНД */
-static  char   *cmdptr[CMDP+1];   /* КОМАНДЫ */
-static  int     cmdbufree = 0;     /* ИНДЕКС СВОБОДНОГО МЕСТА В БУФЕРЕ */
-static  int     cmdplast = 0;   /* ИНДЕКС ПОСЛЕДНЕЙ КОМАНДЫ */
+static  char    cmdbuf[CMDBUF_SZ+1];  /* БУФЕР КОМАНД commands */
+static  char   *cmdptr[CMD_TOTAL+1];   /* КОМАНДЫ pointers to commands*/
+static  size_t  cmdbufree = 0;     /* ИНДЕКС СВОБОДНОГО МЕСТА В БУФЕРЕ */
+static  size_t  cmdplast = 0;   /* ИНДЕКС ПОСЛЕДНЕЙ КОМАНДЫ */
 
-static  char   *cmdpsel[CMDP+1];  /* команды отобранные поиском */
+static  char   *cmdpsel[CMD_TOTAL+1];  /* команды отобранные поиском */
 
-static  int     cmdpi = -3;      /* ИНДЕКС ПОСЛЕДНЕЙ ВЗЯТОЙ/ПОЛОЖ. КОМАНДЫ */
-static  int     cmdpisel = -3;      /* ИНДЕКС ПОСЛЕДНЕЙ ВЗЯТОЙ/ПОЛОЖ. КОМАНДЫ в фильтрованом списке */
-static  int     cmdsmax;	    /* количество пунктов фильтрованого списка */
+static  size_t   cmdpi = -3;    /* ИНДЕКС ПОСЛЕДНЕЙ ВЗЯТОЙ/ПОЛОЖ. КОМАНДЫ */
+static  size_t   cmdpisel = -3; /* ИНДЕКС ПОСЛЕДНЕЙ ВЗЯТОЙ/ПОЛОЖ. КОМАНДЫ в фильтрованом списке */
+static  size_t   cmdsmax;	    /* количество пунктов фильтрованого списка */
+
+static int cmddel(char *);
+static void cmdsqz(int);
 
 void
 cmdhreset() {
@@ -56,65 +60,44 @@ cmdhreset() {
 		cmdpi = cmdpisel = -2/*0*/;
 }
 
-#if 1
-int mystrcpy(to, from)
-u8char_t *to;
-u8char_t *from;
+static void mycpy(to, from)
+char *to;
+char *from;
 {
-	for(;;) {
-		*to++ = *from;
-		if (*from == '\0')
-			break;
-		*from++;
-	}
+	while (*from != '\0')
+		*to++ = *from++;
+	*to = '\0';
 }
 
-#define strcpy mystrcpy
-#endif
 /*
  * УБРАТЬ ИЗ БУФЕРА
- * возвращается номер удаляемой команды или -1 если удалять было нечего
+ * возвращается номер удаляемой команды
+ *  или -1 если удалять было нечего
  */
 static int cmddel(cmd0)
-/*wchar_t*/u8char_t *cmd0;
+char *cmd0;
 {
-	static /*u8char_t*/char cmd[U8_STRBUF];
+	static char cmd[U8_STRBUF];
 
-	/*register*/ int i;
-	int savenext;      /* индекс указателя следующей команды */
-	int delsize;    /* размер удаляемой команды */
+	size_t i;
+	size_t savenext;   /* индекс указателя следующей команды */
+	size_t delsize;    /* размер удаляемой команды */
 
 	/*wcsu8s*/strcpy(cmd, cmd0);
 
-/***
-	if (*cmd == '\0')
-		return(-1);
- ***/
-	for (i = 0; cmdptr[i] != NULL && i < CMDP; i++) {
+	for (i = 0; (cmdptr[i] != NULL) && (i < CMD_TOTAL) ; i++) {
 		if (strcmp(&cmd[0], cmdptr[i]) == 0) {
 			delsize = strlen(cmd) + 1;
 			/* copy buffer to new place */
 			for (savenext = i + 1; savenext < cmdplast; i++,savenext++) {
 				cmdptr[i] = cmdptr[savenext] - delsize;
-				strcpy(cmdptr[i], cmdptr[savenext]);
+				/*strcpy(cmdptr[i], cmdptr[savenext]);*//*overlapping possible*/
+				mycpy(cmdptr[i], cmdptr[savenext]);
 			}
 			cmdbufree -= delsize;
 			savenext = i; cmdplast--;
-
-			/* настроить индекс на следующую команду после удаленной */
-/*
-			if (clm._vf != (LINE *)0) {
-				clm._itmmax = cmdplast;
-				if (clm._itms == cmdptr) {
-					cmdpi = i;
-				}
-				if (clm._itms == cmdpsel) {
-					cmdpisel = i;
-				}
-			}
-*/
-			while (i <= CMDP)
-				cmdptr[i++] = 0;
+			while (i < CMD_TOTAL)
+				cmdptr[i++] = NULL;
 			return(savenext);
 		}
 	}
@@ -123,42 +106,45 @@ static int cmddel(cmd0)
 
 void cmdsqz(reqsz)
 /*
- * ПРОЧИСТИТЬ СТАРЫЕ КОМАНДЫ И СЖАТЬ */
-/**/
+ * ПРОЧИСТИТЬ СТАРЫЕ КОМАНДЫ И СЖАТЬ
+ * ради места для сохраняемой новой команды
+ */
+
 int     reqsz;  /* РАЗМЕР, КОТОРЫЙ ТРЕБУЕТСЯ ОСТАВИТЬ СВОБОДНЫМ */
 {
-	register int i;
-	int     realsz; /* освобождаемый размер */
-	int     saven;  /* прежний индекс самой старой сохраняемой команды */
+	register size_t i;
+	size_t     realsz; /* освобождаемый размер */
+	size_t     saven;  /* прежний индекс самой старой сохраняемой команды */
 
 	/* если место есть, ничего не делать */
-	if ((reqsz < (CMDB - cmdbufree)) && cmdplast < CMDP)
+	if ((reqsz < (CMDBUF_SZ - cmdbufree)) && cmdplast < (CMD_TOTAL))
 		return;
 
-	/* посчитаем занятое командами место */
+	/* посчитаем занятое освобождаемыми командами место */
 	i = realsz = 0;
 	do {
 		realsz += strlen(cmdptr[i++]) + 1;
-	} while (*cmdptr[i] && ((CMDB - cmdbufree) + realsz) < reqsz);
+	} while (*cmdptr[i] && ((CMDBUF_SZ - cmdbufree) + realsz) < reqsz);
 	saven = i;
 
 	/* можно не проверять, если размер буфера не меньше двух строк: */
 	/* проверить, реально ли освободилось... */
-	if (((CMDB - cmdbufree) + realsz) < reqsz)
+	if (((CMDBUF_SZ - cmdbufree) + realsz) < reqsz)
 		/* уничтожим все содержимое буфера */
 		i = cmdbufree = cmdpi = 0;
 	else {
 		/* скопируем содержимое буфера в новое место */
 		for (i = 0; saven < cmdplast; i++,saven++) {
 			cmdptr[i] = cmdptr[saven] - realsz;
-			strcpy(cmdptr[i], cmdptr[saven]);
+			/*strcpy(cmdptr[i], cmdptr[saven]);*/
+			mycpy(cmdptr[i], cmdptr[saven]);
 		}
 		cmdbufree -= realsz;
 	}
 	cmdplast = i;
 	if (cmdpi > cmdplast)   /* не промазать с текущей историей!!! */
 		cmdplast = i;
-	while (i <= CMDP)       /* занулить незанятые указатели */
+	while (i <= CMD_TOTAL)       /* занулить незанятые указатели */
 		cmdptr[i++] = 0;
 }
 
@@ -166,15 +152,15 @@ int     reqsz;  /* РАЗМЕР, КОТОРЫЙ ТРЕБУЕТСЯ ОСТАВИ�
  * ПОЛОЖИТЬ В БУФЕР
  */
 int cmdput(newcmd)
-u8char_t *newcmd;
+char *newcmd;
 {
-	int reqsize;
+	size_t reqsize;
 	char *p;
 #if 0
 	u8char_t cmd[U8_STRBUF];
 	wcsu8s(cmd, newcmd);
 #else
-	u8char_t *cmd;
+	char *cmd;
 	cmd = newcmd;
 #endif
 
@@ -280,7 +266,7 @@ static time_t hflast = (time_t)0; /* zero for fisrt time comparizon */
  * returns 1, if get commands from history file
  * returns 0, if no read done
  */
-cmdhget(fresh)
+int cmdhget(fresh)
 int fresh;
 {
 
@@ -317,7 +303,7 @@ int fresh;
 
 		/* cmdbuf[CMDB+1];   /* БУФЕР КОМАНД */
 		/* *cmdptr[CMDP+1];   /* УКАЗАТЕЛИ НА КОМАНДЫ */
-		for (i = 0; i < CMDP; cmdptr[i++] = 0) ;
+		for (i = 0; i < CMD_TOTAL; cmdptr[i++] = 0) ;
 
 		cmdplast = 0;   /* ИНДЕКС ПОСЛЕДНЕЙ КОМАНДЫ */
 		cmdpi = 0;      /* ИНДЕКС ПОСЛЕДНЕЙ ВЗЯТОЙ/ПОЛОЖ. КОМАНДЫ */
@@ -343,7 +329,7 @@ int fresh;
 /*
  * put commands from buffer cmdb[] to file in home directory
  */
-cmdhput()
+int cmdhput()
 {
 	char filename[STRBUF]; /*[200]*/
 	struct stat	hfstat;
@@ -352,7 +338,8 @@ cmdhput()
 	int ok;
 	register char **pp;
 
-	if (v.home == NULL/*(char *)0*/) return(0) ; /* history file is not defined */
+	if (v.home == NULL/*(char *)0*/)
+		return(0) ; /* home (and history file) is unknown */
 
 	strcpy(filename, "");
 	if (vflag.histcd == 0 && v.home != NULL) {
@@ -472,8 +459,8 @@ kbcod h_menu()
 		case '1':      /* справка */
 #if 1
 			cp_set(-1, 0, TXT);
-			fprintf(vttout, "Cmd# %2d/%2d, use %d (%d%%)",
-			clm._itm, cmdplast, cmdbufree, (int)((cmdbufree * 100)/CMDB));
+			fprintf(vttout, "Cmd# %2d/%2zu, use %zu (%d%%)",
+			clm._itm, cmdplast, cmdbufree, (int)((cmdbufree * 100)/CMDBUF_SZ));
 			break;
 #endif
 		case KB_HE:		/* TODO help msg */
@@ -540,12 +527,12 @@ wchar_t  *cmd0;
 	
 	int ret;
 
-	int cmp_sz;
-	int i;
-	u8char_t u8cmp[U8_STRBUF];
-	u8char_t **cmds;
-	u8char_t **pcmd;
-	u8char_t  *p;
+	size_t cmp_sz;
+	size_t i;
+	char u8cmp[U8_STRBUF];
+	char **cmds;
+	char **pcmd;
+	char  *p;
 
 	savelm = clm;
 
@@ -577,13 +564,13 @@ wchar_t  *cmd0;
 restart:
 	/* определить размер списка меню команд, если заказана селекция по образцу ^R */
 	wcsnu8s(u8cmp, cmd0, STRBUF);	/*сравнивать при поиске в utf-8*/
-	cmds = (u8char_t **)cmdpsel;
+	cmds = (char **)cmdpsel;
 	cmdsmax = 0;
 	cmp_sz = strlen(u8cmp);
 	if (*u8cmp != '\0') {
 		/* заодно посчитать размер полного списка */
-		for (i = 0, pcmd = (u8char_t **)cmdptr;
-				*pcmd != '\0'; /*comparizon between zero char and u8char_t */
+		for (i = 0, pcmd = (char **)cmdptr;
+				*pcmd != NULL/*'\0'*/; /*comparizon between (zero char) and (char*)      */
 				pcmd++) {
 			i++;
 			for (p = *pcmd; *p != '\0'; p++) {
@@ -597,7 +584,7 @@ restart:
 		}
 	}
 	/*cmdplast = i;*/
-	*cmds = '\0';	/* терминировать селектированный список меню команд */
+	*cmds = NULL/*'\0'*/;	/* терминировать селектированный список меню команд */
 	/* построить список по шаблону поиска, если шаблона нет, то показывать только полный список */
 	if (cmdpi < 0) {
 		cmdpi = cmdplast - 1; /*anyway conditionless */

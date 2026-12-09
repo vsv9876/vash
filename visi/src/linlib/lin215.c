@@ -54,10 +54,9 @@ kbcod   cod;
 void jkb_re() {
 	siglongjmp(jenv, 1);
 }
-
 #endif
 
-int k_pad(on)
+void k_pad(on)
 int on;
 {
 	/* этот модуль нужен для io_set */

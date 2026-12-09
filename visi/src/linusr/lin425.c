@@ -34,8 +34,8 @@
  */
 void
 get_lh(str, hlpcod)
-const char * hlpcod; /* string pointer for help code, eg. ":HE" */
 const char *str;
+const char * hlpcod; /* string pointer for help code, eg. ":HE" */
 {
 	extern   KBL    kbl[];  /* ТАБЛИЦА СВЯЗИ КОДОВ И НАЗВАНИЙ КЛАВИШ */
 	register KBL   *kblp;
@@ -53,7 +53,8 @@ const char *str;
 			if(kblp->t_cod == codh) {
 				/*strncpy(str, kblp->t_knm, sizeof(kbl[0].t_cod));*/
 				/*strcpy(str, kblp->t_knm);*/
-				s = str; p = kblp->t_knm;
+				s = str;
+				p = kblp->t_knm;
 				/* 1st space terminates key label */
 				while (*p != ' ' && *p != '\0') {
 					*s = *p;
@@ -63,7 +64,7 @@ const char *str;
 				return /*0*/;
 			}
 		}
-		strcpy(str, hlpcod + 1); /* if no code found */
+		strcpy(str, hlpcod + 1); /* if no code found: WTF +1*/
 }
 
 /*

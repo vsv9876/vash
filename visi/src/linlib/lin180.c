@@ -10,6 +10,10 @@
  *      $Log$
  */
 
+
+#define _XOPEN_SOURCE
+#include <wchar.h>
+
 #include <stdlib.h>
 
 #ifndef NO_ALLOCA_H
@@ -18,12 +22,11 @@
 
 #include <stdio.h>
 
-#define _XOPEN_SOURCE
-#include <wchar.h>
-
 #include "line.h"
 
-extern int wcwidth();	/*workaround declaration...*/
+
+/*#define wcwidth(c)  __builtin_wcwidth ((c))*/
+
 
 /*
  * visible size of wide char string
@@ -33,16 +36,35 @@ vsize(wchar_t *s)
 {
 	wchar_t *sp;
 	wchar_t c;
-	int v_size, w;
+	int v_size;
+	int w;
 
 	sp = s;
 	v_size = 0;
+#if 0
 	for (v_size = 0; *sp != 0; sp++) {
 		c = *sp;
-		w = wcwidth(c);
+		w = vsizec(c);/*wcwidth(c);*/
 		v_size += w;
 	}
+#else
+	v_size = wcswidth(s, wcslen(s));
+#endif
 	return v_size;
+}
+
+/*
+ * visible size of single wide char
+ */
+int vsizec(wchar_t c)
+{
+	wchar_t str[2];
+	int v_size;
+
+	str[0] = c;
+	str[1] = L'\0';
+	v_size = wcswidth(str, 1);
+	return(v_size);
 }
 
 /*
@@ -57,9 +79,9 @@ int u8vsize(char *s)
 	sp = s;
 	for (vsize = 0;
 			*sp != 0;
-			/*sp++*/sp = u8pxx(sp, NULL)) {
-		w = u8snwcs(&c, sp, 1);
-		w = wcwidth(c);
+			sp = u8pxx(sp, NULL)) {
+		w = u8snwcs(&c, sp, 1);/*WTF*/
+		w = /*wcwidth*/vsizec(c);
 		vsize += w;
 	}
 	return vsize;
@@ -75,10 +97,11 @@ wchar_t *dst;
 const char    *s;
 int      n;
 {
-	int len;
+	int len = 0;
 	mbstate_t ps = { 0 };
-	mbsinit(&ps);
-    len = mbsrtowcs(dst, &s, n, &ps);
+
+	if (mbsinit(&ps))
+		len = mbsrtowcs(dst, &s, n, &ps);
 
 	return len;
 }
@@ -93,14 +116,14 @@ char    *src;
 
 /* копировать n символов в строку UTF-8 из строки wchar_t */
 int wcsnu8s(dst, s, n)
-const u8char_t *dst;
+u8char_t *dst;
 const wchar_t    *s;
 int      n;
 {
-	int len;
+	int len = 0;
 	mbstate_t ps = { 0 };
-	mbsinit(&ps);
-    len = wcsrtombs(dst, (const wchar_t **)&s, n, &ps);
+	if (mbsinit(&ps))
+		len = wcsrtombs(dst, (const wchar_t **)&s, n, &ps);
     		/*mbsrtowcs(dst, &s, n, &ps);*/
 
 	return len;
@@ -111,7 +134,7 @@ int wcsu8s(dst, src)
 u8char_t *dst;
 const wchar_t *src;
 {
-	return(wcsnu8s(dst, src, STRBUF*4));
+	return(wcsnu8s(dst, (wchar_t *)src, STRBUF*4));
 }
 
 /* вернуть количество символов (не байт) в строке UTF-8 */
@@ -194,16 +217,21 @@ wcsobj_t *wco;
 /* initialize pre-allocated memory for UTF-8 string object */
 /* */
 u8sobj_t *u8o_init(ptr, size)
-u8sobj_t *ptr;
+void *ptr;
 int size;
 {
+	u8sobj_t *p;
+	u8char_t *u8;
+	u8 = (u8char_t *)ptr;
+	p = ptr;
 
-	/*ptr = (u8sobj_t *)malloc(size + sizeof(u8sobj_t));*/
-	ptr->u8o_sig   = (u8char_t)U8O_SIG;
-	ptr->u8o_sizeh = (u8char_t)(size/256);
-	ptr->u8o_sizel = (u8char_t)(size%256);
-	ptr->u8s[0] = '\0';
-	return ptr;
+/*	p = (u8sobj_t *)malloc(sizeof(u8sobj_t) + size);*/
+	/*p->u8o_sig*/   u8[0] = (u8char_t)(U8O_SIG);
+	/*p->u8o_sizeh*/ u8[1] = (u8char_t)(size/256);
+	/*p->u8o_sizel*/ u8[2] = (u8char_t)(size%256);
+
+	/*p->u8s = u8;*//*not touched*/
+	return p;
 }
 
 /* p++ -- указатель на следующий UTF-8 символ в строке, вернуть NULL если указывает на '\0' */

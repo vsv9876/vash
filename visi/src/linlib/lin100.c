@@ -2,4 +2,4 @@
  *
  */
 
-next_j() {}
+void next_j() {}

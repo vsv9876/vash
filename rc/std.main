@@ -151,8 +151,8 @@
 #	* * _help std_help.lb
 
 :&
-	* *     ;vash ps.rc
-#        * *     _cmdset ps.rc
+#	* *     ;vash ps.rc
+        * *     _cmdset ps.rc
 
 
 #-------------------------------------------------------
@@ -166,9 +166,11 @@
 
 :D
 	* +   +diff
-	* -   _err exact two files must be selected to diff
+	* -   +diffgit #_err exact two files must be selected to diff
 +diff
 	* * * :diff -br ##
++diffgit
+	* * * ;git diff #@
 
 :M
 	* * +Man
@@ -208,8 +210,12 @@
     ??? * *           _att #@ marked: ##
 
 # restart default
+:Q
+    * * :exec vash std.main
+
+# rescan default
 :Z
-    * * :exec vash
+    * * _cmdset std.main
 
 :X
 # set execution permissions

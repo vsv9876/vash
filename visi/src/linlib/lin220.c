@@ -22,12 +22,16 @@
  * 
  */
 
+/*#include <curses.h>*/
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ediag.h>
 #include <stdio.h>
 #include "line.h"
 #include "line0.h"
+
+#include <term.h>
 
 /*
  * НАСТРОЙКА НА ТИП ТЕРМИНАЛА
@@ -39,8 +43,14 @@
 
 /*extern char *malloc();*/
 
+LFRAME hwframe;/* = { 0 };*/
+
+LFRAME *lframe;
+
+#if 0
 #ifdef DEMOS2
 extern  char *getenv();
+#endif
 #endif
 
 #ifdef RT11
@@ -72,9 +82,11 @@ gttynm()
 }
 #endif
 
+#if 0
 /*  ЗАПРОСЫ ИЗ БИБЛИОТЕКИ termcap */
 extern  int  tgetent(), tgetnum(), tgetflag();
 extern  char *tgetstr();
+#endif
 
 extern  char *UP;       /* ВНЕШНИЕ ПЕРЕМЕННЫЕ ДЛЯ tgoto() */
 extern  char *BC;
@@ -83,8 +95,6 @@ extern  char *BC;
  * ДЛЯ ОЧЕРЕДНОГО ЗАНЕСЕНИЯ В БУФЕР.
  */
 static char *codesp = 0;
-
-LFRAME *lframe = &hwframe;
 
 /*---------------------*/
 /* ОПИСАНИЕ КЛАВИАТУРЫ */
@@ -110,7 +120,7 @@ static int cannot()
 
 }
 
-static int stripd(s1, s2)
+static void stripd(s1, s2)
 /*----------------------------------------*/
 /* ИЗБАВИТЬСЯ ОТ ЛИДИРУЮЩИХ ЦИФР ЗАДЕРЖКИ */
 /* ЧИТАТЬ ИЗ s2, ПИСАТЬ В s1              */
@@ -134,7 +144,8 @@ char *key;
 	 * В БУФЕР, ВЕРНЕМ УКАЗАТЕЛЬ НА НАЧАЛО
 	 * СТРОКИ В БУФЕРЕ.
 	 */
-	register char *p, *pp;
+	const char *p;
+	char *pp;
 	char *ptcap;
 	char tbuf[64];          /* БУФЕР ОЧЕРЕДНОГО ОПИСАНИЯ */
 	char *x;                /* УКАЗАТЕЛЬ ДЛЯ ОБРАЩЕНИЯ К tgetstr() */
@@ -152,18 +163,19 @@ char *key;
 #else
 	strcpy(pp, p);
 #endif
-	pp += (linptr_t)(strlen(pp)+1);
+	pp += (ptrdiff_t)(strlen(pp)+1);
 
 	codesp = pp;    /* ЗАПОМНИТЬ, КУДА КЛАСТЬ ОЧЕРЕДНОЕ ОПИСАНИЕ */
 	return(ptcap);
 }
+static char mytbuf[TBUFSZ];
 
-hw_set()
+void hw_set()
 /*--------------------------------------*/
 /* ВЫПОЛНИТЬ НАСТРОЙКУ НА ТИП ТЕРМИНАЛА */
 /*--------------------------------------*/
 {
-	register char *p;
+	register const char *p;
 	register char **pp;
 	register KBF *kbfp;
 	kbcod    cod;
@@ -171,7 +183,9 @@ hw_set()
 	char     keys[4];       /* СТРОКА ДЛЯ ПОИСКА В termcap ("k1") */
 	int     ok;
 
+	codesp = mytbuf;
 	/* ПАМЯТЬ ДЛЯ НАСТРОЙКИ linlib */
+#if 0
 	codesp = malloc(TBUFSZ);  /* ДИАГНОСТИКА НИЖЕ... */
 
 	/* ПОЛУЧИТЬ ПАМЯТЬ ДЛЯ ВРЕМЕННОГО БУФЕРА */
@@ -179,9 +193,11 @@ hw_set()
 		fprintf(stderr, "\nHWSET:%s\n", ediag("NO Memory\n", "МАЛО ПАМЯТИ"));
 		exit(1);
 	}
+#endif
+	buf = mytbuf;
 	/* ПОЛУЧИТЬ ОПИСАНИЕ ТЕРМИНАЛА */
 #ifdef  DEMOS2
-	if( p = getenv("TERM") ) {
+	if( (p = getenv("TERM")) != NULL ) {
 #endif
 #ifdef  RT11
 	if( p = gttynm() ) {
@@ -210,8 +226,12 @@ hw_set()
 		stripd(up_str, p); UP = up_str; }
 
 ****/   /* МОЖНО ПРОЩЕ: */
-	BC = gettcp("bc");   if(*BC=='\0') BC = 0;
-	UP = gettcp("up");   if(*UP=='\0') UP = 0;
+	BC = gettcp((char *)"bc");
+	if(*BC=='\0')
+		BC = 0;
+	UP = gettcp((char *)"up");
+	if(*UP=='\0')
+		UP = 0;
 
 	/*-------------------------*/
 	/* ПОЛУЧИТЬ РАЗМЕРЫ ЭКРАНА */
@@ -229,12 +249,23 @@ hw_set()
 		hwframe.maxco = tty_co;
 	}
 */
-	if (p = getenv("LINES"))        hwframe.maxli = atoi(p);
-	if (hwframe.maxli == 0)         hwframe.maxli = tgetnum("li");
-	if (hwframe.maxli > MAXLICO)    hwframe.maxli = MAXLICO;
-	if (p = getenv("COLUMNS"))      hwframe.maxco = atoi(p);
-	if (hwframe.maxco == 0)         hwframe.maxco = tgetnum("co");
-	if (hwframe.maxco > MAXLICO)    hwframe.maxco = MAXLICO;
+	lframe = &hwframe;
+
+	hwframe.baseli = hwframe.baseco = 0; /* = 1; TODO revise this */
+
+	if ((p = getenv("LINES")))
+		hwframe.maxli = atoi(p);
+	if (hwframe.maxli == 0)
+		hwframe.maxli = tgetnum("li");
+	if (hwframe.maxli > MAXLICO)
+		hwframe.maxli = MAXLICO;
+
+	if ((p = getenv("COLUMNS")))
+		hwframe.maxco = atoi(p);
+	if (hwframe.maxco == 0)
+		hwframe.maxco = tgetnum("co");
+	if (hwframe.maxco > MAXLICO)
+		hwframe.maxco = MAXLICO;
 #endif
 
 	/*--------------------------------*/
@@ -243,7 +274,9 @@ hw_set()
 	for (pp=(char **)tcapo; *pp; pp++) {
 		*pp = gettcp(*pp);
 	}
-	for (kbfp= &kbf[0]; cod=(kbfp->t_key); kbfp++) {
+	for (kbfp= &kbf[0];
+			(cod=kbfp->t_key) != 0;
+			kbfp++) {
 		keys[0] = cod0(cod);
 		keys[1] = cod1(cod);
 		keys[2] = '\0';
@@ -253,6 +286,8 @@ hw_set()
 		kbfp->t_cap = gettcp(keys);
 	}
 	do_kbl();       /* НАСТРОИТЬ ТАБЛ. ЛОГ. КОДОВ */
+#if 0
 	free(buf);
+#endif
 }
 

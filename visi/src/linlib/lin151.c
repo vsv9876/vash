@@ -22,21 +22,20 @@ extern SCRN scrn;
  * невозможности записи в vtttout,
  * либо сама функция w_wchr должна выбрасывать вызвавшую программу
  */
-extern int wcwidth();
 
 /*
  * выдать символ с перекодировкой в UTF-8 из внутреннего формата
  */
-int w_wchr(c)
+void w_wchr(c)
 wchar_t c;
 {
 	/*wint_t ret;*/
-	unsigned char s[6];
-	unsigned char *sp;
+	/*unsigned */char s[6];
+	/*unsigned */char *sp;
 	int  cnt;
 	int cwidth;
 
-	cwidth = wcwidth(c); /*TODO: заменить на vsize() ? */
+	cwidth = vsizec(c); /*WTF!!!!! wcwidth(c);  /*TODO: заменить на vsize() ? */
 	/* 
 	 * check if inside lframe(screen) borders,
 	 * then writeout, and
@@ -59,7 +58,7 @@ wchar_t c;
 	scrn.sc_co += cwidth/*1*/;
 }
 
-int w_wcstrn(s, n)
+void w_wcstrn(s, n)
 /* ВЫДАТЬ СТРОКУ ЗАДАННОЙ ДЛИНЫ, ДОПОЛНИТЬ ПРОБЕЛАМИ */
 register wchar_t *s;
 register int n;
@@ -71,20 +70,20 @@ register int n;
 	while(--n>=0) w_wchr(L' ');
 }
 
-int w_wcstrv(s, v)
+void w_wcstrv(s, v)
 /* write wide char string limited by cells on screen */
 register wchar_t *s;
 int v;	/* visual columns occupied */
 {
 	int vsize = 0;
 	do {
-		vsize += wcwidth(*s);
+		vsize += /*wcwidth*/vsizec(*s);
 		if(vsize <= v )
 			w_wchr(*s);
 	} while(*s++);
 }
 
-int w_wcstr(s)
+void w_wcstr(s)
 /* write wide char string */
 register wchar_t *s;
 {

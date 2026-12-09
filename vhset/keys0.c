@@ -17,7 +17,8 @@
 
 #include "keys0.i"
 
-pag_mk()
+void
+pag_mk(void)
 /*------------------*/
 /* Basic keys setup  /
 /*------------------*/
@@ -67,5 +68,6 @@ pag_mk()
 	w_msg(SEL, "step 2: keys input finished, let's edit names");
 
 	line = pkeys0;
-	while(r_page(pkeys0, &line, 0) != KB_EX) ;
+	while(r_page(pkeys0, &line, 0) != KB_EX)
+		;
 }

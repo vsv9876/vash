@@ -76,10 +76,10 @@ const char *cmd;
  * Вернуть строку прав доступа (rwx)
  */
 char *
-rwxmode(statp)
+rwxmode(rwxs, statp)
+char *rwxs;
 struct stat *statp;
 {
-	static  char rwxs[4];
 	int umode;  /* реальные права доступа */
 	unsigned int userid;  /* идентификатор пользователя */
 
@@ -119,16 +119,17 @@ struct stat *statp;
 #ifdef RT11
 #define TSTATS  40      /* М. БЫТЬ НАДО И БОЛЬШЕ... */
 #else
-#define TSTATS  400
+#define TSTATS  512
 #endif
 static  char    tstats[TSTATS];         /* строка для помещения образца */
 
 char *
 tstat1()
 {
+	static  char rwxs[4];
 	register int i;
 
-	strcpy(tstats, rwxmode(&cwdstat));
+	strcpy(tstats, rwxmode(rwxs, &cwdstat));
 	strcat(tstats, " -");
 	/* выяснить наличие пометки */
 	for (i=0; i < clm._itmmax; i++)
@@ -142,9 +143,10 @@ char *
 tstat2(fname)
 char *fname;            /* имя файла из меню */
 {
+	static  char rwxs[4];
 	int   staterr;
 	struct stat itmstat;
-	short     mode;       /* права доступа и тип */
+	int     mode;       /* права доступа и тип */
 #ifdef RETRO
 	char  ftypestr[4];      /* подстрока с типом файла */
 #endif
@@ -184,7 +186,7 @@ char *fname;            /* имя файла из меню */
 			    ftype = '*';
 			    break;
 	    }
-	    sprintf(tstats, "%3.3s %c ", rwxmode(&itmstat), ftype);
+	    sprintf(tstats, "%3.3s %c ", rwxmode(rwxs, &itmstat), ftype);
 	}
 	else {
 	    sprintf(tstats, "??? ! ");
@@ -245,7 +247,7 @@ adjust:
 #endif
 }
 
-itmlwd()
+static void itmlwd()
 {
 	register int cwdlen;     /* ДЛИНА ИМЕНИ ТЕКУЩЕГО КАТАЛОГА */
 	register char *p;
@@ -257,7 +259,8 @@ itmlwd()
 	 * КОТОРОГО ПОДНЯЛИСЬ.
 	 */
 
-	if (prefix(cwdpath, lwdpath)) { /* ЕСЛИ ПОДНИМАЛИСЬ ВВЕРХ */
+	/*if (prefix(cwdpath, lwdpath)) { /* ЕСЛИ ПОДНИМАЛИСЬ ВВЕРХ */
+	if(strncmp(cwdpath, lwdpath, sizeof(cwdpath))) {
 		if (cwdlen == 1 || lwdpath[cwdlen++] == '/') {
 			p = itmcnm;
 			while (lwdpath[cwdlen] && lwdpath[cwdlen] != '/')
@@ -272,7 +275,7 @@ itmlwd()
 		strcpy(itmcnm, "..");
 }
 
-int
+static int
 scomp(p1, p2)
 register char **p1;
 register char **p2;
@@ -281,7 +284,7 @@ register char **p2;
 	return(strcmp( (*p1)+2, (*p2)+2));
 }
 
-int
+static int
 vscomp(p1, p2)
 register char **p1;
 register char **p2;
@@ -404,7 +407,7 @@ int vls()
  * встроенная команда (аналог cat), понимает и учитывает vexdir
  * сделана копипастой из vls()
  */
-int vcat(file)
+static int vcat(file)
 char *file;
 {
 	FILE *fp;
@@ -494,7 +497,7 @@ char *file;
     return(0);
 }
 
-char vlstype(fname)
+static char vlstype(fname)
 char *fname;
 /*
  * returns one symbol (sorry, cast to char/wchar)
@@ -598,7 +601,9 @@ void binpwd()
 			fatal();
 		}
 		fgets(cwdpath, U8_STRBUF-1, wdf); /* TODO WTF */
-		for (s=cwdpath; *s != '\n'; s++) ; *s = '\0';
+		for (s=cwdpath; *s != '\n'; s++)
+			;
+		*s = '\0';
 		pclose(wdf);
 	}
 #endif
@@ -715,7 +720,10 @@ size_t cwd_fmt(char *ctmps, char *cpath, int room)
 	}
 	w_tmps[i++] = L'\0';
 	wcstombs(ctmps, w_tmps, U8_STRBUF);
-	return (vsize(w_tmps));
+	v_size = vsize(w_tmps);
+	free(w_tmps);
+	free(w_path);
+	return (v_size);
 }
 
 /*
@@ -726,6 +734,7 @@ size_t cwd_fmt(char *ctmps, char *cpath, int room)
 void
 cwdshow()
 {
+	static  char rwxs[4];
 	char cwd_tmpstr[U8_STRBUF]; /* cwdpath fraction to be shown */
 	char lbl_tmpstr[U8_STRBUF];
 	register int x;
@@ -734,8 +743,10 @@ cwdshow()
 	int     showli;     /* строка показа */
 	int     deltco;     /* если в последней строке экрана, то == 1 */
 	/*int     cwdirf = 1;		/* flag: cwdshow in console; TODO global flag via setup */
+#ifdef  pdp11
 	extern char *getwd();
-	extern char *getenv();
+#endif
+	/*extern char *getenv();*/
 	extern int mailf2;  /* см. chckmail */
 	int lblen; /* length of string about user */
 	char *ashlbl; /* env(VASH_LABEL) or  */
@@ -779,7 +790,7 @@ cwdshow()
 
 	if (Crepf[0] != '\0') {
 		sprintf(mode_tmpstr, " %s <%s> %s ",
-				Crepf, rwxmode(&cwdstat), usrlbl);
+				Crepf, rwxmode(rwxs, &cwdstat), usrlbl);
 	} else {
 		strcpy(mode_tmpstr, " * ");
 	}
@@ -839,7 +850,7 @@ extern void onintr(int);
  *
  * Возвращает 1, если заполнено новое меню, иначе 0.
  */
-fil_vf(newflag)
+int fil_vf(newflag)
 int newflag;    /* если 0, то только обновить каталог */
 {
 	struct  stat newstat;
@@ -977,7 +988,7 @@ vchdir(cdarg)
 const char *cdarg;
 {
 	extern int dcanon(); /*workaround from BSD code*/
-	extern void sh_unesc();
+
 	char  nwdpath[U8_STRBUF];     /* new working directory path */
 	char  tmppath[U8_STRBUF];
 	register char *p;

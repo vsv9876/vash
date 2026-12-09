@@ -42,8 +42,6 @@
 #include "line.h"
 #include "line0.h"
 
-extern int wcwidth();
-
 
 extern LPA lpainp[];
 extern LPA lpaout[];
@@ -184,13 +182,13 @@ register char *u8buf;
 	return (cvt_ok);
 }
 
-
+#define W_LINE (int *)(-1)
 void w_line(line)
 register LINE *line;
 {
 /*      next_j();     */
 
-	r_line(line, (int *)(-1)); /* preset to call in write mode (only output, no input) */
+	r_line(line, W_LINE); /* preset to call in write mode (only output, no input) */
 }
 
 /*
@@ -203,7 +201,7 @@ register LINE    *line;
 
 	extern void unr_c();
 	kbcod   cod;
-	short   attr;
+	int/*short*/   wattr;
 	int     cvt_ret;        /* exit code from sscanf: OK if = 0 */
 	int     tsterror;       /* testing error flag */
 	int     midcnt;         /* counter for middle alinment */
@@ -231,19 +229,19 @@ register LINE    *line;
  	int		v;
  	int		v_cw;
 
- 	attr = line->attr;
-	fmtlock = (attr & FLO) == FLO ? 1 : 0;
+ 	wattr = line->attr;
+	fmtlock = (wattr & FLO) == FLO ? 1 : 0;
 
 	/* calling via w_line() ? */
-	if(onexit = ((posp == (int *)(-1)) ? 1 : 0))
-		attr &= ~INP;  /* НЕТ, вызов r_line */
+	if(1 == (onexit = (posp == W_LINE ? 1 : 0)))
+		wattr &= ~INP;  /* НЕТ, вызов r_line */
 	cod = 0;
 
 	/* init object pointers if required */
 	if (line->flag & U8SOBJ)
-		u8optr = (u8sobj_t*)(line->varl);
+		u8optr = (u8sobj_t *)(line->varl);
 	else if (line->flag & WCSOBJ)
-		objptr = (wcsobj_t*)(line->varl);
+		objptr = (wcsobj_t *)(line->varl);
 	else {
 		;/* TODO: optimized alloca sizes for buffers there */
 	}
@@ -257,7 +255,7 @@ out_string:
 	slen = -1;
 	v = 0;
 
-	i = attr & VIDEO;
+	i = wattr & VIDEO;
 
 #ifdef RETRO_FILCH
 	/*==== ЯВНОЕ ЗАПОЛНЕНИЕ ПРИ ОТСУТСТВИИ АТРИБУТОВ */
@@ -275,9 +273,9 @@ out_string:
 	}
 #endif
 	/*==== prompter */
-	if(attr & PMT) {
+	if(wattr & PMT) {
 		/*editptr++;*/ base++; size--;
-		if(attr & INP)  *wcsptr++ = lpainp[i].lpa_p;
+		if(wattr & INP)  *wcsptr++ = lpainp[i].lpa_p;
 		else            *wcsptr++ = lpaout[i].lpa_p;
 	}
 	/*==== output format on write */
@@ -302,7 +300,7 @@ string_simple:
 		u8size = u8snwcs(wcsptr, line->varl, size);
 	}
 	for (v = 0, vlen = 0; v < size; v++) {
-		v_cw = wcwidth(wcsptr[v]);
+		v_cw = /*wcwidth*/vsizec(wcsptr[v]);
 		if (vlen + v_cw <= size) {
 			vlen += v_cw;
 		} else {
@@ -318,7 +316,7 @@ string_simple:
 	vlen = vsize(wcsptr);
 
 	/*==== align on middle */
-	if(attr & MID) {
+	if(wattr & MID) {
 		if((midcnt = ((size - /*slen*/vlen)/2)) > 0) {
 			slen += midcnt;
 			vlen += midcnt;
@@ -329,7 +327,7 @@ string_simple:
 		}
 	}
 	/*==== padding fill */
-	if(attr & PAD) {
+	if(wattr & PAD) {
 		for(i = slen; vlen < size;) {
 			wcsptr[i++] = filch;
 			vlen++;
@@ -339,45 +337,48 @@ string_simple:
 
 #ifdef RETRO_R_LINE
 	/*==== КУРСОР, ВИДЕО (НЕ ЗАБЫТЬ ПОДСКАЗКУ) */
-	cp_set(line->line, line->colu, attr);
+	cp_set(line->line, line->colu, wattr);
 
 	/*==== ПОКАЗАТЬ */
-	if ( (posp != (int *)(-1)) && (attr & (LFASTR|NED)) == (LFASTR|NED) )
+	if ( (posp != W_LINE) && (wattr & (LFASTR|NED)) == (LFASTR|NED) )
 		w_wchr(*wcsbuf);    /* только для r_line */
 	else
 		w_wcstr(wcsbuf);
 	if(onexit || posp == (int *)(-1)) return(cod);    /* КОНЕЦ ДЛЯ ВЫЗОВА ЧЕРЕЗ w_line */
 
 	/*==== КУРСОР ПЕРЕД ВВОДОМ ПЕРВОЙ КЛАВИШИ */
-	cp_set(line->line, line->colu, attr);
+	cp_set(line->line, line->colu, wattr);
 #else
 	/*==== cursor + video + prompter */
 
 	/*==== display (write or read) lines which FAST READ of NOT EDIT */
-	if ( (posp != (int *)(-1)) && (attr & (LFASTR|NED)) == (LFASTR|NED) ) {
-		;/* w_wchr(*wcsbuf);    /* только для r_line */
+	if ( (posp != W_LINE) 
+		&& (wattr & (LFASTR|NED)) == (LFASTR|NED) ) {
+			;/* w_wchr(*wcsbuf);    /* только для r_line */
 	}
 	else {
 		/* display common part */
-		cp_set(line->line, line->colu, attr);
+		cp_set(line->line, line->colu, wattr);
 		if (objptr) {
-			if (attr & PMT)
+			if (wattr & PMT)
 				w_wchr(wcsbuf[0]);
-			w_wcstrv(objptr->wcs, size); /* only first size will be shown */
+			/* only first size will be shown */
+			w_wcstrv(objptr->wcs, size);
 		} else {
 			w_wcstr(wcsbuf); /* may contain a prompter char */
 		}
 	}
-	if(onexit || posp == (int *)(-1))
+	if(onexit || posp == W_LINE)
 		return(cod);    /* end for calling via w_line */
 
 	/*==== cursor before 1st input key */
 	/* hint for selector lines */
-	if ((attr & LTYPE) == ALT &&
-			(wcsptr[0]=='[' || wcsptr[0]=='(' || wcsptr[1]==' ')) {
-		cp_set(line->line, 1 + line->colu, attr);
+	if ((wattr & LTYPE) == ALT &&
+			(wcsptr[0]=='[' || wcsptr[0]=='(' || wcsptr[1]==' ')
+		) {
+		cp_set(line->line, 1 + line->colu, wattr);
 	} else {
-		cp_set(line->line, line->colu, attr);
+		cp_set(line->line, line->colu, wattr);
 	}
 #endif
 
@@ -390,7 +391,7 @@ string_simple:
 #endif
 			/*NO BREAK*/
 	case  ' ':
-			if(posp != (int *)(-1) && posp)
+			if(posp != W_LINE && posp)
 				*posp=0;
 			break;
 	default:
@@ -398,7 +399,7 @@ string_simple:
 		 * formatting on input required
 		 * after calling editor and after KB_NL only;
 		 */
-		if((attr & NED) == 0) {
+		if((wattr & NED) == 0) {
 			if(linctl.allcod && ISCTL(cod) == 0) { /*&& cod1(cod) == 0) {*/
 				unr_c(cod);     /* unread a code back */
 				clrwcs = 1;
@@ -409,7 +410,7 @@ string_simple:
 			if (cod == KB_NL) {
 				/* special case: line is menu item (and nаvigation suspend flag is raised) */
 				if (/* 0 != (line->flag & SUSNL) &&*/ (MSE & (line->attr & VIDEO))) {
-						if(posp != (int *)(-1) && posp)
+						if((posp != W_LINE) && posp)
 							*posp=0;
 				}
 				goto inp_format;
@@ -420,13 +421,17 @@ string_simple:
 
 edit_retry:
 	/*==== no edit flag raised? */
-	if(attr & NED)
+    if(wattr & NED)
 		goto inp_format;
 
-	cp_set(line->line, base + line->colu, attr);
-
+    /*place and attribute for editor*/
+	if ((wattr & LVAR) == LVAR) {
+		cp_set(line->line, base + line->colu, SEL/*MSE|INP*/);
+	} else {
+		cp_set(line->line, base + line->colu, wattr);
+	}
 	/*
-	 * caling editor there
+	 * calling editor there
 	 */
 	if (line->flag & U8SOBJ) {
 		/* init an editing object from u8sobj_t */
@@ -444,7 +449,7 @@ edit_retry:
 		if (clrwcs)
 			wcsptr[0] = 0;
 		cod = e_str((wcsobj_t *)wcsptr/*editptr*/, size,
-				((attr & EDT) ? line->test : 0), posp);
+				((wattr & EDT) ? line->test : 0), posp);
 		/* finally back to UTF-8 encoding */
 #ifdef DEBUG_R_LINE
 		sout(-3, "1) e_str; editptr", (char *)editptr);
@@ -478,7 +483,7 @@ inp_format:
 		cvt_ret = cvts_in(line, u8buf);
 	} else {
 		/* simple string: back content after editing */
-		strcpy(line->varl, u8buf);
+		strcpy((char *)line->varl, (u8char_t *)u8buf);
 #ifdef DEBUG_R_LINE
 		sout(-9, "4) line->varl", line->varl);
 #endif
@@ -495,7 +500,7 @@ inp_format:
 		goto edit_retry;
 
 inp_test:
-	if(fmtlock || !(attr & EDT) ) {
+	if(fmtlock || !(wattr & EDT) ) {
 		tsterror = !(line->test ? (*line->test)(line, cod) : TRUE);
 	}
 	if(tsterror)
@@ -517,6 +522,6 @@ inp_test:
 		return (cod);
 	}
 
-	onexit = 1; attr &= ~INP;       /* attribute on writeout to display */
+	onexit = 1; wattr &= ~INP;       /* attribute on writeout to display */
 	goto    out_string;
 }

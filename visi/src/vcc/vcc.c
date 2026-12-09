@@ -106,7 +106,7 @@ typedef struct {
 typedef struct {
 	char    *top;           /* НАЧАЛО КУЧИ */
 	char    *bot;           /* КОНЕЦ, МЕСТО ДЛЯ НОВОЙ ЗАПИСИ */
-	linptr_t siz;           /* РАЗМЕР ПОЛЕЗНОГО МЕСТА В БАЙТАХ */
+	size_t siz;           /* РАЗМЕР ПОЛЕЗНОГО МЕСТА В БАЙТАХ */
 	NM_DEF  *nmd;           /* ТАБЛИЦА: ИЗ КАКОЙ СЕКЦИИ СТРОКА */
 	NM_DEF  *nmp;           /* УКАЗАТЕЛЬ НА НОВЫЙ ОПИСАТЕЛЬ ТИПА */
 	int     ncnt;           /* СЧЕТЧИК СТРОК */
@@ -132,7 +132,8 @@ FILE *ifp;
 FILE *hvfp;
 
 /*-------  ДИАГНОСТИКА ------*/
-usage(s)
+void usage(char *);
+void usage(s)
 char *s;
 {
 #ifdef MAKE_VLBP
@@ -154,7 +155,7 @@ int     cnterr = 0 ;    /* СЧЕТЧИК ОШИБОК */
 
 /*--------- ПРОЦЕДУРЫ НИЖНЕГО УРОВНЯ ----------*/
 
-str_eq(s, pat)
+int str_eq(s, pat)
 /*-------------------------*/
 /* СРАВНИТЬ ИМЯ С ОБРАЗЦОМ */
 /*-------------------------*/
@@ -178,7 +179,7 @@ char *s;
 /*-------------------------*/
 {
 	register NM_DEF *hpp;
-	register linptr_t i;
+	register size_t i;
 
 	for (hpp=shp.nmd, i=0; i<shp.ncnt; i++, hpp++) {
 		/* ЕСЛИ СОВПАДАЕТ s И "ИМЯ=..", ВЕРНУТЬ УКАЗАТЕЛЬ */
@@ -189,7 +190,7 @@ char *s;
 	return((NM_DEF *)NULL);
 }
 
-des_hs( hp )
+void des_hs( hp )
 /*-----------------------*/
 /* уничтожить кучу строк */
 /*-----------------------*/
@@ -199,12 +200,12 @@ register HEAP *hp;
 	free( hp->top );        /* освободить память в обратном порядке */
 }
 
-ini_hs( hp, siz, strnum )
+int ini_hs( hp, siz, strnum )
 /*-----------------------------*/
 /* ИНИЦИАЛИЗИРОВАТЬ КУЧУ СТРОК */
 /*-----------------------------*/
 register HEAP *hp;
-linptr_t siz;
+size_t siz;
 int strnum;
 {
 	/*extern char *malloc();*/
@@ -411,10 +412,11 @@ err_exit:
 	fprintf(stderr, "%s: '%s'\n",
 	ediag("Bad parameters count","ПЛОХОЕ КОЛИЧЕСТВО ПАРАМЕТРОВ"), lbpssav);
 
+	return("error");
 }
 
 
-subst(siz)
+void subst(siz)
 /*---------------------*/
 /* СДЕЛАТЬ ПОДСТАНОВКИ */
 /*---------------------*/
@@ -465,7 +467,7 @@ int siz;        /* РАЗМЕР ПОЛЯ */
 
 #ifdef MAKE_VCC
 
-mk_vcc(siz, li, co, s, typ)
+void mk_vcc(siz, li, co, s, typ)
 /*----------------------------------------*/
 /* ПРЕОБРАЗОВАТЬ К ФОРМАТУ СТРУКТУРЫ LINE */
 /*----------------------------------------*/
@@ -496,7 +498,8 @@ int     typ;            /* 'h', 'c', 'k', 'K', '?' */
 		if(((hpp=fnd_nm(nm_fnd)) != (NM_DEF *)NULL)
 		&& ((hpp->nmt) != DPORT)) {
 			os = (hpp->nms);
-			while(*os++ != '=');    /* НАЙТИ ЗНАЧЕНИЕ ИМЕНИ */
+			while(*os++ != '=')
+				;    /* НАЙТИ ЗНАЧЕНИЕ ИМЕНИ */
 			  strcpy(nm_fnd, os);
 			  /*sprintf(nm_fnd, "%s", os);*/
 			  strcat(nm_fnd, "=");
@@ -550,7 +553,7 @@ int     typ;            /* 'h', 'c', 'k', 'K', '?' */
 
 #ifdef MAKE_VLBP
 
-mk_lbp(siz, li, co, s, typ)
+void mk_lbp(siz, li, co, s, typ)
 /*-------------------------------*/
 /* ЗАПИСАТЬ СТРОКУ В ФОРМАТЕ lbp */
 /*-------------------------------*/
@@ -622,14 +625,13 @@ int     typ;
 #endif
 
 
-mk_lin(li, co)
+void mk_lin(li, co)
 /*----------------------------------------*/
 /* НАЙТИ ИНФОРМАЦИЮ ДЛЯ ФОРМИРОВАНИЯ ПОЛЯ */
 /*----------------------------------------*/
 int li;
 int co;
 {
-	extern int wcwidth();
 	/* ПОСЛЕ ТОГО, КАК СТРОКА lbp ЗАПИСАНА,
 	 * В БУФЕРЕ ОБРАЗА ЭКРАНА НЕ ОСТАВЛЯЕТСЯ
 	 * НИКАКОГО СЛЕДА ОТ ПОЛЯ - ВСЕ РАСПИСЫВАЕТСЯ ПРОБЕЛАМИ.
@@ -639,7 +641,7 @@ int co;
 	         wchar_t *fbeg;  /* СИМВОЛ В ПОЗИЦИИ НАЧАЛА ПОЛЯ */
 	         wchar_t wcwth;	 /* wchar width of current symbol*/
 	static   wchar_t  stro[MAX_BUF_CO/*80*/];  /* ЗДЕСЬ НАКОПИТЬ СТРОКУ СОДЕРЖИМОГО ПОЛЯ */
-			 linptr_t spcnt; /* СЧЕТЧИК ПРОБЕЛОВ В КОНЦЕ КОММЕНТАРИЯ */
+			 size_t  spcnt; /* СЧЕТЧИК ПРОБЕЛОВ В КОНЦЕ КОММЕНТАРИЯ */
 			 int  fldsiz;    /* РАЗМЕР ПОЛЯ */
 			 int  vdsize;	 /* visible (on screen) field size minus characters size */
 			 int  li_lbp, co_lbp;    /* КООРДИНАТЫ ПОЛЯ ДЛЯ lbp */
@@ -666,7 +668,7 @@ int co;
 						s++; break;
 					}
 					else {
-						wcwth = wcwidth(*s);
+						wcwth = /*wcwidth*/vsizec(*s);
 						while(wcwth > 1) {
 							vdsize++; wcwth--;
 						}
@@ -724,7 +726,7 @@ ediag("Screen scan err:line %d, col %d\n", "Ош. сканирования: ст
 ***/
 		fldsiz = 0;
 		while((co++)<MAX_BUF_CO/*80*/ ) {
-			wcwth = wcwidth(*s);
+			wcwth = /*wcwidth*/vsizec(*s);
 			*os++ = *s++; fldsiz++;
 			while(wcwth > 1) {
 				vdsize++; co++;
@@ -767,7 +769,7 @@ fill_end:
 	}
 }
 
-scan_s()
+void scan_s()
 /*--------------------------*/
 /* СКАНИРОВАТЬ ОБРАЗ ЭКРАНА */
 /*--------------------------*/
@@ -842,14 +844,14 @@ scan_s()
 }
 #endif
 
-put_hs(s, hp)
+void put_hs(s, hp)
 /*-----------------*/
 /* ПОЛОЖИТЬ В КУЧУ */
 /*-----------------*/
 register char *s;
 register HEAP *hp;
 {
-	linptr_t siz;
+	size_t siz;
 
 
 /*      printf("-(%d)->\t%s\n", lbptyp, s);     *ОТЛАДКА*/
@@ -872,7 +874,7 @@ ediag("%s: %d:\t:No working plase, sorry...\n", "%s: %d:\t:Нет места в 
 	}
 }
 
-fil_sc()
+void fil_sc()
 /*-------------------------*/
 /* ЗАПОЛНИТЬ СТРОКУ ЭКРАНА */
 /*-------------------------*/
@@ -900,7 +902,7 @@ fil_sc()
 	savescr = scr = &scrp[ MAX_BUF_CO * cur_li ];
 	for(i = 0; i < MAX_BUF_CO; i++) *scr++ = L' ';
 	scr = savescr;
-	for(wi = i = 0;  wi < MAX_BUF_CO ; wi, i++) {
+	for(wi = i = 0;  wi < MAX_BUF_CO ; wi++, i++) {
 		c = (wchar_t)*wcp++;
 		switch(c) {
 		case L'\t' :     i +=(7 - (i%8));   break;
@@ -1062,7 +1064,7 @@ pass1()
 }
 
 
-main(argc, argv)
+int main(argc, argv)
 /*----------*/
 /*   MAIN   */
 /*----------*/

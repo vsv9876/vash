@@ -4,6 +4,7 @@
  * 
  */
 
+#include <stddef.h>
 #include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
@@ -26,6 +27,8 @@ char *argv[];
     int pexit;
     int i;
     wint_t koi8chr = 0xFE; /* illegal utf8 code */
+    int idata = 32000;
+    long ldata = 32000L*1024;
     
     /* there are string constants encoded as UTF-8/Unicode */
     wchar_t *msgs[] = {L" abs-абв", L"/utf8/koi8/", NULL};
@@ -53,6 +56,14 @@ char *argv[];
     printf("\n");
     printf ("WCHAR_MAX=0x%x\n", WCHAR_MAX);
     printf ("WCHAR_MIN=0x%x\n", WCHAR_MIN);
+    printf ("int  =%ld\n", idata);
+    printf ("long =%d\n", ldata);
+    printf ("sizeof(bool)=%d\n", sizeof(bool));
+    printf ("sizeof(size_t)=%d\n", sizeof(size_t));
+    printf ("sizeof(int)=%d\n", sizeof(int));
+    printf ("sizeof(long)=%d\n", sizeof(long));
+    printf ("sizeof(ptrdiff_t)=%d\n", sizeof(ptrdiff_t));
+    printf ("sizeof(off_t)=%d\n", sizeof(off_t));
     printf ("sizeof(wint_t)=%d\n", sizeof(wint_t));
     printf ("sizeof(wchar_t)=%d\n", sizeof(wchar_t));
     printf ("sizeof(linptr_t *)=%d\n", sizeof(linptr_t *));

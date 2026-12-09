@@ -19,6 +19,7 @@
 
 /* int mb_cur_max = 1; /* used as multibyte encoding indicator */
 LINCTL linctl = {
+		"linlib",
 		1,
 		1,
 		1,

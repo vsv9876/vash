@@ -67,7 +67,7 @@ const char    *str ;         /* текст сообщения об ошибке 
 		case TXT: whatmsg = "";          break;
 		}
 		if (*str)
-			printf("%s %s: %s", argv0, whatmsg, str);
+			printf("%s %s: %s", linctl.argv0, whatmsg, str);
 		fflush(stdout);
 
 		return;

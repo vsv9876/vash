@@ -10,12 +10,14 @@
  * internal vash commands
  */
 
+#include <wchar.h>
+#include <string.h>
 #include <stdlib.h>
 #include "line.h"
 #include "assist.h"
 #include "vjobs.h"
 
-static struct cmd_in {
+struct cmd_in {
   const wchar_t  *cmdin;
 		int     (*proc)();
   const bool      ttymode;
@@ -36,7 +38,7 @@ struct cmd_in cmdv[] = {
 
 extern  int     y0_top; /* defined in main.c */
 
-static vtflags = 0;
+static int vtflags = 0;
 
 /* echo command after prompter */
 void tty_cmd(cmd, lbl)
@@ -65,7 +67,7 @@ u8char_t *lbl;
  * 2  with tty output
  * 0  no command exists
  */
-vin_chk(cmd0)
+int vin_chk(cmd0)
 wchar_t *cmd0;
 {
 	struct cmd_in *v;
@@ -86,7 +88,7 @@ wchar_t *cmd0;
 	return(0);
 }
 
-vin_do(cmd0, tmpstr)
+int vin_do(cmd0, tmpstr)
 wchar_t *cmd0;
 char *tmpstr;
 {
@@ -100,7 +102,7 @@ char *tmpstr;
 		if ((wcsncmp(cmd0, cmdin, cmdsz) == 0)
 			&& ((cmd0[cmdsz] == L'\0') || (cmd0[cmdsz] == L' ')))
 		{
-			return(v->proc)(cmd0, tmpstr);
+			return((v->proc)(cmd0, tmpstr));
 		}
 	}
 	return(-1);
@@ -112,10 +114,11 @@ static int fil_cd() {
 	/* тут было заполнение меню */
 	return (1);
 }
+
 /*
  * main cd(chdir) command
  */
-v_cd(cmd0, tmpstr)
+int v_cd(cmd0, tmpstr)
 wchar_t *cmd0;
 char *tmpstr;
 {
@@ -147,12 +150,13 @@ char *tmpstr;
 }
 
 /* terminate the vash, no return from there */
-v_exit(cmd0, tmpstr)
+int v_exit(cmd0, tmpstr)
 wchar_t *cmd0;
 char *tmpstr;
 {
 	if(wcscmp(cmd0, L"exit")==0) {
 		onexit(0);
-		exit(0);
+		/*exit(0);*/
 	}
+	exit(0);
 }

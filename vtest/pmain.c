@@ -24,7 +24,7 @@ const char *vexdir = "../BLD/usr/lib/vhset:/usr/lib/vhset";
 
 extern void vmain();
 
-main()
+int main()
 /*--------*/
 /*  MAIN  */
 /*--------*/

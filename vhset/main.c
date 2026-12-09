@@ -34,9 +34,9 @@ static LINE mainp[]; /* defined in mainp.cv */
 char    vhname[80] = "";        /* имя файла настройки */
 char   *vhfile = vhname;        /* указатель для hw_set */
 
-extern  pag_a();        /* настройка атрибутов */
-extern  pag_k();        /* настройка клавиш */
-extern  pag_mk();       /* настройка основных клавиш */
+extern  int pag_a(void);        /* настройка атрибутов */
+extern  int pag_k(void);        /* настройка клавиш */
+extern  int pag_mk(void);       /* настройка основных клавиш */
 
 extern  LPA lpainp[];
 extern  LPA lpaout[];
@@ -178,7 +178,7 @@ struct kblstd *pto;
 
 static int warned;
 
-mkcomp() {
+int mkcomp(void) {
 	if (kbl_diff(&vh_before) && (warned == 0)) {
 		warned = 2;
 		w_msg(SEL|INP, "saved settings was changed! confirm...");
@@ -191,7 +191,7 @@ mkcomp() {
 	return(FALSE);
 }
 
-mkundo() {
+int mkundo(void) {
 	kbl_fetch(&vh_before);
 	er_pag();
 	w_page(mainp);
@@ -199,7 +199,7 @@ mkundo() {
 	return(FALSE);
 }
 
-mkquit()
+int mkquit(void)
 {
 	if(kbl_diff(&vh_before) && (warned == 0)) {
 		warned = 2;
@@ -211,7 +211,7 @@ mkquit()
 	return(TRUE);
 }
 
-saveon()
+int saveon(void)
 {
 	FILE *ofp;
 	register int i;
@@ -347,7 +347,7 @@ int signo;
 /*------------*/
 /* VIDEO MAIN */
 /*------------*/
-vmain()
+int vmain(void)
 {
 	register char *s;
 	kbcod cod ;
@@ -371,8 +371,9 @@ vmain()
 		}
 		/* exit flag was raised */
 		if(ex_flg) {
-			cp_set(0,0,TXT); er_pag();
-			return 0;
+			cp_set(0,0,TXT);
+			er_pag();
+			return (0);
 		}
 
 		switch(cod) {
@@ -385,6 +386,7 @@ vmain()
 			/* basic keys setup, now hidden from 'mainp' page */
 			pag_mk();
 			/*NO BREAK*/
+		case KB_EX:
 		case ' ' :
 		case KB_NL:
 			er_pag();
@@ -399,13 +401,14 @@ vmain()
 			break;
 		}
 	}
+	return(0);
 }
 
 #ifdef RT11
 /* $$narg = 1 ;            /* не выдавать подсказку на ввод аргументов */
 #endif
 
-main()
+int main(void)
 {
 	int i;
 #define VHSET_DEBUG
@@ -414,7 +417,7 @@ main()
 	char *s;
 	if ((s = getenv("VHSET_DEBUG")) != NULL) {
 		fprintf(stdout, "--> ready to debug, Please, press <Enter> to continue ");
-		fscanf(stdin, "%c", &ch);
+		fscanf(stdin, "%lc", &ch);
 	}
 #endif
     if ((s = getenv("VHSET_LIB")) != (char *)0) vexdir = s;

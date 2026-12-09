@@ -6,6 +6,10 @@ vash news (release notes)
   * add man page alias v.1 -> vash.1
   * rc/ps.*: fix for better match on modern /bin/ps variants
   * improve dialog of jump to pattern in main menu
+  * remove linptr_t and replace it to ptrdiff_t where appropriate
+  * rewrote b_page() and lbp utility using ANSI C
+  * r_line() modified for better visualize of VAR lines editing
+  * total revision of code syntax in hope better conformance with ANSI C
 
 2.1.7
   * fix main menu rendering when last symbol was lost

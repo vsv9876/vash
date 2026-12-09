@@ -366,7 +366,7 @@ on_base:
 	*scnd = *base;
 	scnd->line = saved.line;
 	scnd->colu = saved.colu;
-	scnd->varl += (linptr_t)(saved.varl);
+	scnd->varl += (size_t)saved.varl;
 }
 
 #endif /*W_PAGE_TAB*/
@@ -477,8 +477,8 @@ int    *posp;               /* cursor position during edit process */
 	}
 
 
-	if(curline != (LINE *)NULL)
+	if(*curline != (LINE *)NULL)
 		/**curline = lni;*/
-	*curline = lni;    /* save pointer to current line!!! */
+		*curline = lni;    /* save pointer to current line!!! */
 	return(cod);
 }

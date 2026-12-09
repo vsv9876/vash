@@ -141,8 +141,9 @@ int p_navi()
 		case '?':
 			w_page(cpage);
 			break;
-		default:   /* w_emsg("");     /* clear err msg */
-			/*NO BREAK*/
+		default:
+			/* w_emsg("");     /* clear err msg */
+			break;
 		}
     }
     return(1);

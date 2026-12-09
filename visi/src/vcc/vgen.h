@@ -11,8 +11,8 @@
  * 
  */
 
-#define HS_SIZE 016000    /* размер буфера для кучи строк, в байтах */
-#define HS_MAXNUM 200		/*количество строк в куче*/
+#define HS_SIZE 024000    /* размер буфера для кучи строк, в байтах */
+#define HS_MAXNUM 400		/*количество строк в куче*/
 
 /*
  * ОПРЕДЕЛИТЬ ТОЛЬКО ОДИН ФЛАГ ГЕНЕРАЦИИ:
@@ -23,9 +23,9 @@
 /* #define MAKE_VCC             /* ПРЕПРОЦЕССОР ДЛЯ СИ-КОМПИЛЯТОРА */
 /* #define VINTF           /* ФИЛЬТР ДЛЯ ИНТЕРПРЕТАТОРА vint */
 
-#define MAX_BUF_LI 60
-#define MAX_BUF_CO 80 /*132*/
-#define MAX_TMP_LEN 200
+#define MAX_BUF_LI 80 /*60*/
+#define MAX_BUF_CO 80 /*80!!!*/ /*132*/
+#define MAX_TMP_LEN 800 /*200*/
 
 /* КОНСТАНТЫ ПРЕПРОЦЕССОРА */
 #define LBPOSIZE MAX_BUF_CO*4 /*200             /* РАЗМЕР ВРЕМЕННОЙ СТРОКИ */

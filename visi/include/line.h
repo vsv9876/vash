@@ -41,16 +41,22 @@
  * types for pointer calculations
  */
 /*(sizeof(char *) != sizeof(int))*/
-#if !defined LINEPTR_L
-#define LINEPTR_L
+#define LINEPTR_H /*disable lineptr stuff TODO rm it*/
+#if !defined LINEPTR_H
+#define LINEPTR_H
+
 #if defined __LP64__
-typedef unsigned long linptr_t;
+typedef long int linptr_t;
+
 #elif defined __LP32__
-typedef unsigned int linptr_t;
+typedef int linptr_t;
+
 #else
 typedef unsigned linptr_t;
+
 #endif
-#endif
+
+#endif /*LINEPTR_H*/
 
 #ifndef NOUSE_STRCHAR
 #include <string.h>
@@ -68,7 +74,7 @@ extern char *strncp(char *, char *, size_t);
 #endif
 #endif
 
-/* required by miscellaneous constants */
+/* ancient but required by miscellaneous constants TODO cleanup */
 #define DEMOS2
 /*#define RT11 /* no support for anymore */
 
@@ -94,7 +100,7 @@ extern  int   vtti;
 /* typedef unsigned int kbcod; /* код клавиши, например '^M', 'P1', 'k1' */
 typedef int   kbcod;  /* keyboard code, after parsing from esc-sequence */
 
-typedef short  bool;  /* format for short numbers and flags */
+/*typedef short int  bool;  /* format for short numbers and flags */
 
 #define KBCOD_INT32 /* mandatory for both 32-bit and64-bit systems */
 
@@ -122,7 +128,9 @@ typedef short  bool;  /* format for short numbers and flags */
  * so Unicode character is not masked/confused by control code mask.
  */
 
-/* kbcod control prefix, outside Unicode space which is below 0x10ffffff */
+/*
+ * kbcod control prefix, outside the Unicode space (bigger 0x10ffffff)
+ */
 #define KBPRE 0x1f000000
 /* extract 1st than 2nd char symbol from a kbcod */
 #define cod0(c)       ((c)  & 0xff)
@@ -149,6 +157,9 @@ typedef short  bool;  /* format for short numbers and flags */
 #define FALSE   0
 #endif
 
+#if !defined(bool)
+typedef short int bool;
+#endif
 
 	/*
 	 * unified line (field) description
@@ -158,11 +169,11 @@ typedef struct  {
 	bool    line;           /* line number (row) on a screen */
 	bool    colu;           /* column number on screen (prompter position) */
 	bool    flag;           /* suspension flags */
-	short   attr;           /* attributes word */
-	const void    *cvts;    /* string of format conversion (sprintf) */
-	int     (*cvtf)();      /* function of format conversion () */
-	int     (*test)();      /* input check function */
-	const void    *varl;    /* address of a variable linked with a line */
+	int     attr;           /* attributes word */
+	void   *cvts;    /* string of format conversion (sprintf) */
+	int   (*cvtf)();      /* function of format conversion () */
+	int   (*test)();      /* input check function */
+	void   *varl;    /* address of a variable linked with a line */
 } LINE ;
 
 	/*
@@ -258,6 +269,8 @@ typedef struct  {
 
 #define VT_ON    IO_VIDEO
 #define VT_OFF   IO_TTYPE
+
+extern void next_j(void);
 /*
  * hardware and logical data for cursor addressing
  */
@@ -307,12 +320,13 @@ typedef struct {
 } wcsobj_t;
 #define const_wcsobj(z,s) { WCO_SIG,z,s }
 
-typedef unsigned char u8char_t;
+typedef char u8char_t; /*TODO rm a stuff with u8char_t usage*/
 
 /* DLE Data Link Escape - any which not used in 1st position of text */
 /*#define U8O_SIG (0x10)*/
-/*#define U8O_SIG (0x1)*/
-#define U8O_SIG (1)
+#define U8O_SIG (0x1)
+/*#define U8O_SIG 0xFF*/ /*not legal for UTF-8*/
+
 
 typedef struct {
 	u8char_t u8o_sig;	/* allways (u8char_t)0xFF */
@@ -320,34 +334,46 @@ typedef struct {
 	u8char_t u8o_sizel;	/* size of string container */
 	u8char_t u8s[];		/* string container */
 } u8sobj_t;
-#define const_u8sobj(z,s) { U8O_SIG,(z/256),(z%256),s }
-extern u8sobj_t * u8o_init(u8sobj_t *, int);
+
+#define const_u8sobj(z,s) { U8O_SIG, z/256, z%256, s }
+#define const_u8sobj_n(z,s) { U8O_SIG, z/256, z%256, s[z] }
+#define hdr_u8sobj(z) U8O_SIG, z/256, z%256
+
+ u8sobj_t *u8o_init(void *, int);
+
 /*extern int cvt_u8o();*/
 
-extern int wco_size(wcsobj_t *); /*extern int wcsobj();*/
-extern int u8o_size(const u8sobj_t *); /*extern int u8sobj();*/
+ int wco_size(wcsobj_t *); /*extern int wcsobj();*/
+ int u8o_size(const u8sobj_t *); /*extern int u8sobj();*/
 /* convert string objects couple functions */
-extern int u8owco(wcsobj_t *, u8sobj_t *);
-extern int wcou8o(u8sobj_t *, wcsobj_t *);
+ int u8owco(wcsobj_t *, u8sobj_t *);
+ int wcou8o(u8sobj_t *, wcsobj_t *);
 
-extern int wcsu8s(u8char_t *, const wchar_t *); /*TODO WTF opposite parameters!!!*/
-extern int wcsnu8s(const u8char_t *, const wchar_t *, int); /*TODO check above */
+ int wcsu8s(u8char_t *, const wchar_t *); /*TODO WTF opposite parameters!!!*/
+ int wcsnu8s(u8char_t *, const wchar_t *, int); /*TODO check above */
 
-extern int vsize(wchar_t *);
-extern int u8vsize(char *);
+ int vsize(wchar_t *);
+ int vsizec(wchar_t);
+
+/*
+#define wcswidth(s) vsize((s))
+#define wcwidth(c)  vsizec((c))
+*/
+
+ int u8vsize(char *);
 /* unicode utf-8 limited support */
 /* extern  int mb_cur_max; /* moved to linctl */
 extern  int u8nopass;
-extern  int u8slen(char *);
-extern  int u8swcs(wchar_t *, char *);
-extern  int u8snwcs(wchar_t *, const char *, int);
-extern  int u8snu8s(char *, char *, size_t);
-extern u8char_t *u8pxx(u8char_t *, wchar_t *);
+  int u8slen(char *);
+  int u8swcs(wchar_t *, char *);
+  int u8snwcs(wchar_t *, const char *, int);
+  int u8snu8s(char *, char *, size_t);
+ u8char_t *u8pxx(u8char_t *, wchar_t *);
 
-extern 	int w_wchr(wchar_t c);
-extern  int w_wcstrn(wchar_t *s, int n);
-extern  int w_wcstrv(wchar_t *s, int n);
-extern  int w_wcstr(wchar_t *s);
+  void w_wchr(wchar_t c);
+  void w_wcstrn(wchar_t *s, int n);
+  void w_wcstrv(wchar_t *s, int n);
+  void w_wcstr(wchar_t *s);
 
 /*
  * current state of screen, point on screen before output of printable char(s)
@@ -365,69 +391,74 @@ typedef struct {
 	 * library functions
 	 */
 /* lin1xx - terminal and operating system support */
-extern  int     io_set(int);
-extern  int     io_get(int);
-extern void     vsig_on();
-extern void     vsig_off();
-extern void     vsignal(int);
-extern  int	    ttyinp();
-extern  int     w_chr(int);
-extern  void    w_raw(const char *);
-extern  void    w_str(const char *);
-extern  int     w_strn(const char *, int);
-extern  int     w_putc(int);
+  int     io_set(int);
+  int     io_get(int);
+ void     vsig_on(void);
+ void     vsig_off(void);
+ void     vsignal(int);
+  int	  ttyinp(void);
+ void     w_chr(char);
+ void     w_raw(const char *);
+ void     w_str(const char *);
+ void     w_strn(const char *, int);
+  int     w_putc(int);
+ void     k_pad(int);     /* см. lin215.c */
+
 
 /* lin2xx - phisical level of terminal control */
-extern  void    at_set(int p);
-extern  int     at_get();
-extern  kbcod   r_cod(kbcod cod);
-extern  void    unr_c(kbcod cod);
+  void    at_set(int p);
+  int     at_get(void);
+  kbcod   r_cod(kbcod cod);
+  void    unr_c(kbcod cod);
 extern  kbcod   last_cod;
-extern  kbcod   r_key();
-extern  int     hw_set();
-extern  int     do_kbl();
-extern  void    visini();
-extern  void    jkb_re();
+  kbcod   r_key(void);
+  void    hw_set(void);
+  int     do_kbl(void);
+  void    visini(void);
+  void    jkb_re(void);
 
 /* lin3xx - logical level of terminal control */
 
-extern  kbcod   k_pars(int);
-extern  void    bell();
-extern  void    cp_fet(), cp_sav();
-extern  void    cp_set(int, int, int), cp_abset(int, int, int), cp_cret();
-extern  void    cp_zero();
-extern  void    er_eol(int), er_eop(int), er_pag(), er_scr(int, int, int);
-extern  kbcod   r_line(LINE *, int *);
-extern  kbcod   r_page(LINE *, LINE**, int *);
-extern  void    w_line(LINE */*, int **/);
-extern  void    w_page(LINE */*, kbcod*/);
-extern  kbcod   e_str(wcsobj_t *, int vsize, kbcod (*)(), int *);
-extern  kbcod   re_str(wcsobj_t *, int vsize, kbcod (*)(), int *);
+  kbcod   k_pars(int);
+
+  void    bell();
+
+  void    cp_fet(void);
+  void    cp_sav(void);
+  void    cp_set(int, int, int), cp_abset(int, int, int), cp_cret();
+  void    cp_zero(void);
+  void    er_eol(int), er_eop(int), er_pag(), er_scr(int, int, int);
+  kbcod   r_line(LINE *, int *);
+  kbcod   r_page(LINE *, LINE**, int *);
+  void    w_line(LINE */*, int **/);
+  void    w_page(LINE */*, kbcod*/);
+  kbcod   e_str(wcsobj_t *, int vsize, kbcod (*)(), int *);
+  kbcod   re_str(wcsobj_t *, int vsize, kbcod (*)(), int *);
 /*extern  int     allcod, edinff; /* moved to linctl */
 
 /* lin4xx - user level functions */
-extern  int     cvt_a(LINE *, kbcod, char *, char *);
-extern  int     cvt_s(LINE *, kbcod, char *, char*);
-extern  int     cvt_sp(LINE *, kbcod, char *, char*);
-extern  int     cvt_lh(LINE *, kbcod, char *, const char *);
-extern  void    get_lh(const char *, const char *);
-extern  void    w_lh_lbl(const char *);
-extern  void    w_lh_msg(const char *);
-extern  int     cvt_hl(LINE *, int, char *, char *);
-extern  int     tst_m(LINE *, kbcod);
+  int     cvt_a(LINE *, kbcod, char *, char *);
+  int     cvt_s(LINE *, kbcod, char *, char*);
+  int     cvt_sp(LINE *, kbcod, char *, char*);
+  int     cvt_lh(LINE *, kbcod, char *, const char *);
+  void    get_lh(const char *, const char *);
+  void    w_lh_lbl(const char *);
+  void    w_lh_msg(const char *);
+  int     cvt_hl(LINE *, int, char *, char *);
+  int     tst_m(LINE *, kbcod);
 
 /* lin5xx - external pages support functions */
 extern  const char   *vexdir; /* visi/linlib extra files directory */
-extern  void    w_help(const LINE *);
 
-extern  char   *argv0;
-extern  void    w_lbl(int, const char *);
-extern  void    w_msg(int, const char *);
-extern  void    w_emsg(const char *);
-extern  void    w_help(const LINE *);
+/*extern  char   *argv0; /*TODO remove this declaration*/
 
-extern void     u_page(LINE *, LINE*), d_page(LINE *);
-extern FILE    *dafopen(char *, const char*, const char*);
+   void    w_lbl(int, const char *);
+   void    w_msg(int, const char *);
+   void    w_emsg(const char *);
+   void    w_help(void *);
+
+ void     u_page(LINE *, LINE*), d_page(LINE *);
+ FILE    *dafopen(char *, const char*, const char*);
 
 #define er_page er_pag
 #define r_str   e_str
@@ -441,7 +472,7 @@ extern FILE    *dafopen(char *, const char*, const char*);
 #define STR_OVRSZ 2048	/* applicable for wcsobj_t */
 
 /* internal function, called from hw_set only */
-extern int	gtty_sz();
+ int	gtty_sz();
 /*extern int tty_li, tty_co;*/
 	/*
 	 * DEBUG messages constants
@@ -458,6 +489,7 @@ extern int	gtty_sz();
 extern char      *vhfile; /* optional vh/hw_set() settings */
 
 typedef struct {
+	const char *argv0;
     int edshow;
     int edinff;
     int edinsm;

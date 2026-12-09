@@ -42,7 +42,7 @@
 
 /*extern  char *malloc();*/
 /*extern  char *calloc();*/
-extern  char *getenv();
+/*extern  char *getenv();*/
 
 /*
  * СТРУКТУРА ДАННЫХ МЕНЮ ИМЕН ФАЙЛОВ И ДР. МЕНЮ.
@@ -136,133 +136,159 @@ typedef struct {
 	const char *ldescr;
 } PARSARGS;
 
+/*vcnd.c prototypes below*/
+  int  fsh(char *);
+  int  fshrpt(char *);
+  int  fmenu2(char *);
+
+  int  v_susp(const char *);
+  int  menu2(char *, char *, char *);
+
+
 extern char rcopts[];  /* options from profile */
-extern void parsopt(char *);
+ void  parsopt(char *);
 
 /*extern char   *cwd;*/
 extern char   cwdpath[];
-extern int     t_file();
+  int  t_file(LINE *, kbcod);
 
 extern int     itmbsz_ex; /*exported from vfread()*/
 extern int     /*maxli, maxco,*/ y0_top;
 extern LFRAME  lfmain;
 
 /*extern int visini();*/
-extern int cmdset (const char *);
-extern int sup    (const char *);
-extern int v_susp (const char *);
-extern int ffile  (const char *);
+  int  cmdset (const char *);
+  int  sup    (const char *);
+  int  v_susp (const char *);
+  int  ffile  (const char *);
 /*extern int w_help (const char *);*/
-extern int vashelp(const char *); /*cast of arg to (LINE *) inside function*/
-extern int rchelp (const char *);
-extern int fmsg   (const char *);
-extern int fmsgerr(const char *);
-extern int rescan (const char *);
-extern int f_ls   (const char *);
-extern int f_mark (const char *);
+  int  vashelp(const char *); /*cast of arg to (LINE *) inside function*/
+  int  rchelp (const char *);
+  int  fmsg   (const char *);
+  int  fmsgerr(const char *);
+  int  fmsgatt(const char *);
+  int  rescan (const char *);
+  int  f_ls   (const char *);
+  int  f_mark (const char *);
 /*extern int itmfnd();*/
-extern int itmpos(const char *);
-extern int kshow  (const char *);
+  int  itmpos(const char *);
+  int  kshow  (const char *);
 
-extern void scrldo();
-extern void scrlarea();
+ void  scrldo();
+ void  scrlarea();
 
-extern void cmdhreset();
-extern int cmdhput();
-extern int cmdhget(int);
+ void  cmdhreset();
+  int  cmdhput();
+  int  cmdhget(int);
 
-extern int fil_vf(int);
+  int  fil_vf(int);
 
-extern void scrlst();
-extern void scrlnl();
-extern int cmdsub(char *, const char *, int, int, int);
-extern void fatal();
-extern void clritm();
+ void  scrlst();
+ void  scrlnl();
+  int  cmdsub(char *, const char *, int, int, int);
+ void  fatal();
+ void  clritm();
 
-extern void itmshow();
+ void  itmshow();
 
-extern void u_menu(LINE */*, char **/);
+ void  u_menu(LINE */*, char **/);
 
-extern int itmadj(kbcod);
-extern void itmini();
-extern int itmsel(int);
-extern void pre_vf();
-extern int patcmp(const char *, char *);
-extern int cntsel();
+  int  itmadj(kbcod cod);
+ void  itmini();
+  int  itmsel(int);
+ void  pre_vf(void);
+  int  patcmp(const char *, char *);
+  int  wldcmp(char *, char *);
+  int  cntsel();
 
-extern int vincmd(char *);
-extern int vexcmd(char *, char *);
-extern int fnsplit(char *, char *, int);
-extern int vcmd(kbcod);
-extern void w_cmd(wchar_t *);
-extern void cwdshow();
+  int  vincmd(char *);
+  int  vexcmd(char *, char *);
+ void  fnsplit(char *, char *, int);
+  int  vcmd(kbcod);
+ void  w_cmd(wchar_t *);
+ void  cwdshow();
 
-extern int on_msg();
-extern void off_msg();
+  int  on_msg();
+ void  off_msg();
 
-extern int gidchk(int);
-extern int filetype(char *);
-extern int prefix(char *, char *); /*TODO WTF*/
+  int  gidchk(int);
+  int  filetype(char *);
+  int  prefix(char *, char *); /*TODO rm: can be replaced with strncmpss*/
 
-extern int try_compl(wchar_t *, int *, int);
-extern int hlp_compl();
-extern void hlp_clr();
-extern int cmdput(u8char_t *);
-extern int vsystem(char *, char *);
-extern void shprolog(void);
-extern void tty_cmd(wchar_t *, u8char_t *);
+  int  try_compl(wchar_t *, int *, int);
+  int  hlp_compl();
+ void  hlp_clr();
+  int  cmdput(u8char_t *);
+  int  vsystem(char *, char *);
+ void  shprolog(void);
+ void  tty_cmd(wchar_t *, u8char_t *);
 /*extern void vt_off();*/
 /*extern void vt_bak();*/
-extern int vreap(int *, int);
-extern void onchld(int);
-extern void showtime(int);
-extern int vin_chk(wchar_t *);
-extern int vin_do(wchar_t *, char *);
+  int  vreap(int *, int);
+ void  onchld(int);
+ void  showtime(int);
+  int  vin_chk(wchar_t *);
+  int  vin_do(wchar_t *, char *);
 
-extern int cvt_vf(LINE *, kbcod, char *, char *);
-extern int cvt_s(LINE *, kbcod, char *, char *);
-extern int cvt_fd(LINE *, kbcod, char *, char *);
+  int  cvt_vf(LINE *, kbcod, char *, char *);
+  int  cvt_s(LINE *, kbcod, char *, char *);
+  int  cvt_fd(LINE *, kbcod, char *, char *);
 
-extern int Tpgrp(pid_t, const char *, const char *);
+  int  Tpgrp(pid_t, const char *, const char *);
 
-extern void onintr(int);
+ void  onintr(int);
 
-/*extern  u8sobj_t *Cfill_o;*/
-extern  char Cfill_o[/*STR_OVRSZ+4*/];
+/*
+extern  char Cfill_o[STR_OVRSZ+4];
 extern  char *Cfill;
-/*extern  char *Cfill;*/
+*/
+extern char Cfill_s[];
+
+/*extern u8sobj_t Cfill_o;*/
+#define Cfill_o Cfill_s
+
 extern  char Crepf[];
 extern  char Coutf[];
 extern  char Csubs[];
 
+/*extern  char *Cfill;*/
+extern  char *Cfill;
+
 extern const char *pmtsh;
 
-kbcod pmtrstr(const char *, char *, int, const char *);
-kbcod pmtrobj(char *, u8sobj_t *, int);
+kbcod  pmtrstr(const char *, char *, int, const char *);
+kbcod  pmtrobj(char *, void *, int);
+ void  keyshow(int);
 
-extern void vfread(FILE *);
-extern void showitem(int);
-extern int  cmdview(wchar_t *);
-extern int  cmdprv(wchar_t *);
-extern int  cmdnxt(wchar_t *);
-extern void onexit(int);
-extern int  vchdir(const char *);
-extern int  sh_wcesc(wchar_t *, wchar_t *, int);
-extern int  sh_esc(char *, char *);
+ void  vfread(FILE *);
+ void  showitem(int);
+  int  cmdview(wchar_t *);
+  int  cmdprv(wchar_t *);
+ int   cmdnxt(wchar_t *);
+ void  onexit(int);
+  int  vchdir(const char *);
+  int  sh_wcesc(wchar_t *, wchar_t *, int);
+  int  sh_esc(char *, char *);
+ void  sh_unesc(char *, char *);
+ char *nmsubs(char *, char *);
+/*char *s;*//*WTF is it*/
 
-extern void blk_on(void);
-extern void blk_off(void);
-extern void blk_new(void);
-extern void blk_sigchld(int);
-extern void conduit(char *);
-extern void binpwd(void);
+int vshcmd(char *, char *);
 
-extern void on_onchld(void);    /*set handler*/
-extern void Signal(int, void *);
 
-extern void sigwinch(int sig);
+ void  blk_on(void);
+ void  blk_off(void);
+ void  blk_new(void);
+ void  blk_sigchld(int);
+ void  conduit(char *);
+ void  binpwd(void);
+
+ void  on_onchld(void);    /*set handler*/
+ void  Signal(int, void *);
+
+ void  sigwinch(int sig);
 		
-extern int reapw(int jn);
+  int  reapw(int jn);
 		
 
 #define ASH_NOWAIT 001  /* do not wait process just invoked(BG) */
@@ -274,7 +300,8 @@ extern int reapw(int jn);
 #define WSHOW_ITEM (WSHOW_EDIT  - 8)
 #define WSHOW_JOBS (WSHOW_ITEM - 8)
 #endif
-extern char *jobshow();
+
+ char *jobshow();
 
 #endif
 /* assist_h_def */

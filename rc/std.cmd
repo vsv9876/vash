@@ -19,11 +19,14 @@
 
 # switch context to command editing, old content will be preserved
 :CA
-:[1!]
+:1
 	* * _sh
 	* * 
-# begin new command from scratch
+# begin new command typing 1st letter
 :[./a-z]
 	* *     _sh #k
+# begin new command from empty clean buffer
+:[!]
+	* * _sh !
 
 ### EOF

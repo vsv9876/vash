@@ -13,6 +13,9 @@
 #include "line.h"
 #include "line0.h"
 
+/*#define _POSIX_C_SOURCE*/
+#include <signal.h>
+
 #ifdef USE_TERMIOS
 #include <signal.h>
 #include <sys/types.h>
@@ -77,7 +80,7 @@ static struct sigation osig;
  */
 void vsig_on(void) {
 #if VISI_SIG_POSIX
-	struct sigaction sa;
+	struct sigaction  sa = {0};
 	sa.sa_handler = onintr;
 	sa.sa_flags = SA_RESTART;
 
@@ -243,7 +246,7 @@ static void vt_ini()
 /*-----------------------------------------------------*/
 /* ПРОВЕРКА НА ОТСУТСТВИЕ СИМВОЛОВ В БУФЕРЕ КЛАВИАТУРЫ */
 /*-----------------------------------------------------*/
-ttytst()
+int ttytst()
 {
 	static long num_r;
 #ifdef FIONREAD
@@ -274,7 +277,7 @@ ttytst()
 
 int     cyrflg = 0;     /* последний символ пришел латинский */
 
-static  int cyrkbd()
+static  void cyrkbd()
 {
 /* оставлена заглушка для совместимости */
 }
@@ -362,8 +365,6 @@ ttyinp()
 /*------------------------------------------------*/
 /* УПРАВЛЕНИЕ РЕЖИМАМИ ТЕРМИНАЛЬНОГО ВВОДА-ВЫВОДА */
 /*------------------------------------------------*/
-
-extern int k_pad();     /* см. lin215.c */
 
 static int oflags = 0;
 

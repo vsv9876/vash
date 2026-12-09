@@ -4,7 +4,7 @@
 **      +----------+    ВИДЕОТЕРМИНАЛОВ
 **/
 
-
+#if 0
 /*
  * library replacements
  */
@@ -41,3 +41,4 @@ char *strncp(dest, src, size)
 
 	 return dest;
 }
+#endif /*0*/

@@ -40,7 +40,8 @@ EXECMODE      =  755
 DESTDIR       =
 #DEST          = /usr/local
 DESTLIB       = $(DESTDIR)$(DEST)/lib/$(PROGRAM)
-VASH_PATH     = $(DESTDIR)$(DEST)/lib/$(PROGRAM)
+#VASH_PATH     = $(DESTDIR)$(DEST)/lib/$(PROGRAM)
+VASH_PATH     =            $(DEST)/lib/$(PROGRAM)
 DESTBIN       = $(DESTDIR)$(DEST)/bin
 
 CFLAGS        = $(CFLAGS_ASH) \

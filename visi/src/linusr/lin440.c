@@ -12,7 +12,7 @@
 FILE *
 dafopen(filen, dirpath, fmode)
 char *filen;
-const char *dirpath;
+char *dirpath;
 const char *fmode;
 {
 	FILE *fp;

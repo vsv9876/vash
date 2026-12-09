@@ -15,11 +15,10 @@
 
 /*
  * main menu support
- *
  */
 
 void
-pre_vf()
+pre_vf(void)
 /*----------------------*/
 /* build main menu page */
 /*----------------------*/
@@ -40,20 +39,16 @@ pre_vf()
 	    msize = pagesize;
 	}
 #endif
-#ifndef RETRO
-	if ((clm._vf=(LINE *)malloc(msize)) == (LINE *)0) {
-#else
-	if ((clm._vf=(LINE *)calloc((clm._yy * clm._xx)+1, sizeof(LINE))) == (LINE *)0) {
-#endif
-		/*VARARGS*/
+	if ((clm._vf=(LINE *)malloc(msize)) == (LINE *)0)
+	{	/*VARARGS*/
 		fprintf(stderr, "No memory for vf[]\n");
 		fatal();
 	}
 	yyxx = clm._yy * clm._xx;
 	i = x0x = 0;
-	while( i < yyxx && i + clm._itmofs < clm._itmmax) {
-		for (j = 0; j < clm._yy && i < yyxx && i + clm._itmofs < clm._itmmax; j++) {
-
+	while( (i < yyxx) && ((i + clm._itmofs) < clm._itmmax)) {
+		for (j = 0; (j < clm._yy) && (i < yyxx) && ((i + clm._itmofs) < clm._itmmax); j++)
+		{
 			clm._vf[i] = *clm._ltmpl; /* clone line from template */
 			clm._vf[i].colu = clm._x0 + x0x; /* ((i / yy) * dx); */
 			clm._vf[i].line = clm._y0 + j;   /* (i % yy); */
@@ -65,12 +60,6 @@ pre_vf()
 				clm._vf[i].attr = SEL|INP|NED|LFASTR;
 			} else if (*p == '<'
 					|| *p == '>') {
-/* replacement is above
-			if (*clm._itms[i + clm._itmofs] == MONEY) {
-				clm._vf[i].attr = ATT|INP|NED|LFASTR;
-			} else if (*clm._itms[i + clm._itmofs] == '<'
-					|| *clm._itms[i + clm._itmofs] == '>') {
-*/
 				clm._vf[i].attr = SEL|VEXT|INP|NED|LFASTR;
 			} else {
 				clm._vf[i].attr = clm._ltmpl->attr; /* TXT|INP|NED|LFASTR; */
@@ -83,13 +72,11 @@ pre_vf()
 	clm._vf[i].size = 0;
 }
 
-int
-itmadj(cod)
 /*
  * setup window frame and cursor position
  * then return corresponding index in the (line[]) page
  */
-kbcod cod;
+int itmadj(kbcod cod)
 {
 	register int i;
 	register int itmr;      /* ДУБЛИКАТ itm */

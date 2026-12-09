@@ -1,3 +1,11 @@
+
+
+/* to be deleted */
+
+
+
+
+
 /*
 **      +----------+    БИБЛИОТЕКА ВВОДА-ВЫВОДА
 **     (c) linlib  !    ДЛЯ АЛФАВИТНО-ЦИФРОВЫХ
@@ -15,7 +23,7 @@
  * ПРЕДВАРИТЕЛЬНЫЙ ВЫПУСК
  * 
  */
-
+#if 0
 #ifndef RETRO
 #include <string.h>
 #endif
@@ -23,7 +31,7 @@
 #include <stdio.h>
 #include "line.h"
 
-lerror(s)
+void lerror(s)
 /*-----------------------*/
 /* АНАЛОГ ФУНКЦИИ perror */
 /*-----------------------*/
@@ -54,3 +62,4 @@ register char *s;
 	/* ВЫВОД СООБЩЕНИЯ ОБ оШИБКЕ */
 	w_emsg ( outstr );
 }
+#endif

@@ -18,6 +18,7 @@
 #include <sys/wait.h>
 #include <ctype.h>
 #include <stdio.h>
+#include <time.h>
 #include "line.h"
 #include "assist.h"
 #include "vjobs.h"
@@ -32,7 +33,6 @@ extern  int     y0_top;
 extern  char  **environ;
 extern  char    Csubs[];
 
-extern  char  *nmsubs();
 /*extern  char  *tmpflnm;*/
 
 extern  int     mark_i;
@@ -80,8 +80,8 @@ void blk_on(void) /*normal video mode */
 		printf(" !<on");
 		fflush(stdout);
 	}
-	sigemptyset(&sblock);
 #endif
+	sigemptyset(&sblock);
 
 	Signal(SIGTSTP, SIG_IGN);
 	Signal(SIGTTOU, SIG_IGN);
@@ -543,7 +543,7 @@ int execmode;
 	if (chld > 0) {
 		/*usleep(10000);*/
 		kill(chld, SIGCONT);
-		raise(SIGCONT);
+		/*raise(SIGCONT);*/
 	}
 
 	if (nowait) {	/* bg & */
@@ -673,7 +673,7 @@ char *cmd;
 		}
 		logfp = fopen(logfile, "a");
 		if (logfp) {
-			fprintf(logfp, "#%d\n%s\n", ontime/*v.pid*/, outstr);
+			fprintf(logfp, "#%ld\n%s\n", ontime/*v.pid*/, outstr);
 			fclose(logfp);
 		}
 	}

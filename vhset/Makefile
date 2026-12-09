@@ -29,7 +29,7 @@ DEST          = /usr
 VERSN         = 1.
 
 DESTBIN       = $(DESTDIR)$(DEST)/bin
-DESTLIB       = $(DESTDIR)$(DEST)/lib
+DESTLIB       = $(DEST)/lib
 
 CFLAGS        = -I$(VISI)/include \
 		-D'VERSN="$(VERSN)"' \

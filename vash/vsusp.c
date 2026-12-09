@@ -41,7 +41,7 @@ v_susp()
  * allowed when vash process is not session leader
  * POSIX version
  */
-v_susp(cmd)
+int v_susp(cmd)
 const char *cmd;
 {
 	if (v.sid && v.sid == v.pid) {

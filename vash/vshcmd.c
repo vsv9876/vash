@@ -36,7 +36,7 @@ static  wcsobj_t *cmdo = (wcsobj_t *)cmdbuf;
 static  wchar_t *cmd0 = /*cmdo->wcs;*/ &cmdbuf[2];
 
 static int cmdo_init_done = 0;
-cmdo_init()
+void cmdo_init()
 {
 	if(cmdo_init_done == 0) {
 		cmdo_init_done = 1;
@@ -170,7 +170,7 @@ int msgat;
 			}
 			at_set(CMD); er_eol(CMD);
 			at_set(msgat = (CMD|INP));
-			sprintf(tmpstr, pmtsh);
+			sprintf(tmpstr, "%s", pmtsh);
 		}
 		if (cod == KB_NL) {
 			at_set(CMD);
@@ -573,12 +573,12 @@ tty_cmd_:
 			strcpy(tmpstr, "[");
 			sistat(&tmpstr[1], j);
 			strcat(tmpstr, "]");
-			/*sprintf(tmpstr, pmtsh);*/
+			/*sprintf(tmpstr, "%s", pmtsh);*/
 
 			switch (vj[j].si.si_code) {
 			case 0:
 				if (vj[j].si.si_status == 0) {
-					sprintf(tmpstr, pmtsh);
+					sprintf(tmpstr, "%s", pmtsh);
 					msgat = CMD|INP;
 				}
 				break;
@@ -587,12 +587,12 @@ tty_cmd_:
 					msgat = ERR;
 				else {
 					if (vflag.exittrap == 0) {
-						sprintf(tmpstr, pmtsh);
+						sprintf(tmpstr, "%s", pmtsh);
 						msgat = CMD|INP;
 					}
 					else {
 						msgat = HDR;
-						sprintf(tmpstr, "[ ok ]");
+						sprintf(tmpstr, "%s", "[ ok ]");
 					}
 				}
 				break;
@@ -612,10 +612,10 @@ tty_cmd_:
 			if (trapwait == 1 ) {
 				if (v.flag.exittrap) {
 					msgat = HDR/*ATT/*VEXT|MSE*//*HDR*/;
-					sprintf(tmpstr, "[ ok ]");
+					sprintf(tmpstr, "%s", "[ ok ]");
 				} else {
 					msgat = CMD|INP;
-					sprintf(tmpstr, pmtsh);
+					sprintf(tmpstr, "%s", pmtsh);
 				}
 			}
 #endif

@@ -59,11 +59,11 @@ const IN_PORTS inport[] = {
 	{ "versn",      &v.versn },
 	{ "vexdir",     &vexdir },
 	{ "vashrc",     &v.rc },
-	{ "f_o",        &Cfill_o },
-	{ "f",          &Cfill },
-	{ "i",          Crepf },
-	{ "o",          Coutf },
-	{ "r",          Csubs },
+	{ "Coutf",          &Coutf },
+	{ "Csubs",          &Csubs },
+	{ "Crepf",          &Crepf },
+	{ "Cfill",          &Cfill },
+	{ "Cfill_",        &Cfill_s },
 	{ "onoff",      onoff },
 	{ "t_ymax",     t_ymax },
 	{ "pF",         &vflag.panelf },
@@ -104,8 +104,7 @@ LINE *
 getvex(pgname)
 register char *pgname;   /* имя файла страницы */
 {
-	register LINE *linep;
-	extern LINE *b_page();
+	LINE *linep;
 
 	/*NOSTRICT*/
 	if((linep=b_page(vexdir, pgname, inport)) == NULL) {
@@ -115,7 +114,7 @@ register char *pgname;   /* имя файла страницы */
 	return(linep);
 }
 
-sup(cmd)
+int sup(cmd)
 const char *cmd;
 {
 	LINE *supm;

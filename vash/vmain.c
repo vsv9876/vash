@@ -166,7 +166,7 @@ const char *fill;
 	maxlen = (MAXLICO > lframe->maxco ? lframe->maxco : MAXLICO) - 1;
 
 	sprintf(prompts, "-- ");
-	cod = pmtrobj(prompts, (u8sobj_t *)Cfill_o,
+	cod = pmtrobj(prompts, (u8sobj_t *)Cfill_s,
 			lframe->maxco - strlen(prompts) - 2);
 	switch(cod) {
 	case KB_CA:
@@ -356,7 +356,7 @@ static void dis_patt()
 
 	if (pattpos[0] != '\0') {
 		aw = at_get();
-		at_set(VAR);
+		at_set(SEL/*VAR*/);
 		w_str(pattpos);
 		at_set(aw);
 	}
@@ -364,28 +364,25 @@ static void dis_patt()
 
 static void itm_next()
 {
-	cp_set(-1, 0, TXT);	at_set(SEL); w_str(" >>> "); at_set(TXT);
-	/*w_msg(ATT, "   ");*/
-	w_str(" ");
+	w_msg(SEL|INP, " ");
+	/*w_str(" ");*/
 	w_lh_msg(cmd_cod);
-	w_lh_msg(" jump to the next [");
+	w_lh_msg(" next jump to [");
 	dis_patt();
-	w_lh_msg("]  :EX cancel");
+	w_lh_msg("]    :EX cancel");
 	er_eol(TXT);
 }
 
 static void itm_nomatch(cmd_cod)
 const char *cmd_cod;
 {
-	/*cp_set(-1, 0, ATT|INP);
-	w_str(" ! ");*/
-	w_msg(ERR/*|INP*/, "no more matches [");
+	w_msg(SEL|INP, "no match [");
 	dis_patt();
 	/*
 	w_lh_msg("];    :TA edit new one");*/
-	w_lh_msg("]  ");
+	w_lh_msg("]    ");
 		    w_lh_msg(cmd_cod);
-		    w_lh_msg(" edit new one");
+		    w_lh_msg(" new jump");
 	er_eol(TXT);
 }
 
@@ -413,8 +410,8 @@ const char *cmd;
 	cmd_cod[3] = '\0';
 
 	if (itm_on == 0)
-		cod = pmtrstr("jump to item:", pattpos, 20,
-				" :NL do it;  :EX cancel");
+		cod = pmtrstr("jump to ", pattpos, 20,
+				" :NL do it;    :EX cancel");
 
 	if (strchr(pattpos, '*') || strchr(pattpos, '?'))
 		ispatt++;
@@ -466,8 +463,7 @@ void u_menu(mainl)
  */
 register LINE *mainl;
 {
-	extern int keyshow();
-	int i, om;
+	int i, om, do_vcmd;
 	kbcod cod;
 	int   panel_req;   /* flag: panel with keyshow() or itm_next() required */
 	int   itm_d;	/* item_next message is on display */
@@ -486,6 +482,7 @@ register LINE *mainl;
 	/* main loop of visual assistance */
 	for ( ;; ) {
 
+		do_vcmd = 1;
 		if (refresh) {
 			cwdshow();
 			itmshow();
@@ -536,6 +533,10 @@ register LINE *mainl;
 			}
 		}
 		om = on_msg(); /* r_line can display a message over panel */
+		if (om && cod == KB_CA)
+			/*prevent command editor vcmd(cod), just clear msg*/
+			do_vcmd = 0;
+
 		if (om /*&& ! itm_on*/) {
 			off_msg(); om = 0;
 			itm_d = 0;
@@ -559,9 +560,9 @@ register LINE *mainl;
 		}
 
 		cmdret = 0;
-		if (cod != 0)
+		if (cod != 0 && do_vcmd) {
 			cmdret = vcmd(cod);
-
+		}
 		if (cmdret == 0)
 			panel_req = 1;
 

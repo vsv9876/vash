@@ -13,6 +13,7 @@
  *      Author: vsv
  */
 
+#include <ctype.h>
 #include <errno.h>
 #include <signal.h>
 #include <unistd.h>
@@ -42,12 +43,15 @@ int fgn_get()
 	return fgn;
 }
 
+void fgn_set(int);
+
 void fgn_set(x)
 int x;
 {
 	fgn = x;
 }
 
+int vj_new(int);
 /* get new slot:
  * return free slot index, return -1 if no more free slot;
  * fill order
@@ -107,6 +111,7 @@ int n;
 	return(" ");
 }
 
+#if 0
 /*
  * human readable si.si_status for waitid()
  */
@@ -115,6 +120,7 @@ int jn; /* index of vj[] */
 {
 
 }
+#endif
 
 static char vjs[VJOB_MAX + 2];
 static void vjshow()
@@ -381,7 +387,7 @@ int omit; /*do not notify about this job*/
 */
 				sprintf(tmpstr, "%%%-d %s  %-25.25s  %-45.45s",
 						i, orwhat(i), wsbuf, vj[i].cmd);
-				printf(tmpstr);
+				/*printf*/puts(tmpstr);
 				if (tmpstr[strlen(tmpstr) - 1] != '\n')
 					printf("\n\r");
 				vj[i].notify = 0;
@@ -489,7 +495,7 @@ int bg;
 {
 	pid_t pid;
 	int n, ws;
-	char *o;
+	const char *o;
 	struct termios ts;
 	/*int vt_backpass = 0;*/
 

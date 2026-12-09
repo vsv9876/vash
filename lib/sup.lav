@@ -8,11 +8,11 @@ buildd  = c    buildd
 
 hl      = gc    -       -       cvt_hl  -       "-"
 coprts  = c     coprts
-fs	    = ipv   -       -       cvt_sp  -       f
-fo	    = ipv   o       -       -       -       f_o
-is      = ipv   -       -       cvt_s   -       i
-os      = ipv   -       -       cvt_s   -       o
-rs      = ipv   -       -       cvt_s   -       r
+os      = ipv   -       -       cvt_s   -       Coutf
+rs      = ipv   -       -       cvt_s   -       Csubs
+is      = ipv   -       -       cvt_s   -       Crepf
+fs	= ipv   -       -       cvt_sp  -       Cfill
+fo	= ipv   o       -       -       -       Cfill_
 
 p       = ia    -       onoff   cvt_a   -       pF
 w       = ia    -       onoff   cvt_a   -       wF
@@ -87,9 +87,9 @@ ibszex  = gc     -      "%8d"    -       -      ibszex
     .ym. linesmax  .lli lmaxli .bli baseli .y0 y0         .li maxli
 !-@ .rs.......                             .yt y0_top     .co maxco
 !-i .is................................      
-!-- .fo........................................................................   
----#+ -o: .os........................................................          
-    .ibsz. ibsz,ex .ibszex... maxrss .maxrss..               
+!-- .fo...........................................................
+---#!-- .fs........................................................................
+    .ibsz. ibsz,ex .ibszex... maxrss .maxrss..
 
 vexdir: .vexdir................................................................
     rc: .vashrc..........................                       color mode: .C

@@ -123,8 +123,8 @@
 !    bg bright:  .Bb     .t.     .t.     .t.     .t.     .t.     .t.     .t.
 !FG+BG compose:  .sgr    .t.     .t.     .t.     .t.     .t.     .t.     .t.
  ."mode".......
-    .sgrm...............         SGR: .sgrAT.....        .:HE.... help
-							.:KI.... switch the set
+    .sgrm...............    SGR: .sgrAT.....        .:HE.... help
+						    .:KI.... switch the set
 
 ---#!."color"......	.M1    .t.    .t.    .t.    .t.    .t.    .t.    .t.
 ---# debug garbage below...

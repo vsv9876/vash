@@ -15,21 +15,14 @@
 #include "astat.h"
 
 /* встроенные функции */
-extern  int     sup(), v_susp();
-extern  int     vshcmd(), menu2();
-extern  int     fsh(), fshrpt(), fmenu2();
-extern  int     ffile(), fmsg(), fmsgerr(), fmsgatt();
-/*extern  int     rescan();*/
-/* перенесены из встроенных фунций */
-extern  int		f_ls();	/* редактирование строки команды заполнения меню из .ashstd -@f */
-extern  int		f_mark(); /* пометка пунктов меню (имен файлов) + - > < */
 
-extern  char  *nmsubs();
+extern  int     ffile(const char *);
+
+/* перенесены из встроенных фунций */
+/*extern  int		f_ls(char *);	/* редактирование строки команды заполнения меню из .ashstd -@f */
+/*extern  int		f_mark(); /* пометка пунктов меню (имен файлов) + - > < */
 
 #define DEBUG_KSHOW
-#ifdef DEBUG_KSHOW
-extern  int     kshow();
-#endif
 
 /*extern  int     vashelp();*/
 
@@ -60,20 +53,15 @@ FUNTAB funtab[] = {
 	{ (char *)0,    0 },
 };
 
-/*extern  char    *Cfill;*/
-extern  char    Crepf[];
-extern  char    Coutf[];
-extern  char    Csubs[];
 
 /*extern  PATCMD  pc[];*/
 extern  KEYTAB  kt2[];
 extern  KEYTAB  kt1[];
 
-static u8char_t lastkey[4];     /* код последней нажатой клавиши */
+static u8char_t lastkey[6/*4*/];     /* код последней нажатой клавиши */
 
 /*ARGSUSED*/
-int
-vcmd(cod)
+int vcmd(cod)
 /*
  * Интерпретировать клавишную команду
  *
@@ -210,8 +198,6 @@ int vincmd(cmdarg)
  * выполнить подстановки #k,#@,#i,#o,#a,..., кроме ##.
  */
 
-extern int sh_esc(char *, char *);
-
 int cmdsub(ptmp_sh, p, i, need_sh_esc, subatrc)
 /*возвращает то же, что и nmsubs - необходимость обработки экранированных символов /bin/sh*/
 register char *ptmp_sh;    /* куда копировать */
@@ -220,7 +206,6 @@ register int  i;        /* копия itm */
 int need_sh_esc;			/*требуется экранирование для /bin/sh*/
 int subatrc;		/* substitution of #@ required */
 {
-    extern char *getenv();
     const char *s;
     char *nm_ptr;
     int sh_req = 0;	/* флаг - сделаны подстановки, требуется вызов /bin/sh*/
@@ -340,6 +325,8 @@ fsh(cmd)        /* команда sh */
 	if (*cmd == '\0')
 		/* vshcmd будет использовать старую команду */
 		cmd = NULL/*(char *)0*/;
+	else if (*cmd == '!')
+		cmd = ""; /*start editing with dummy string*/
 	ret = vexcmd(cmd, NULL/*(char *)0*/);
 	return(ret);
 }
@@ -460,7 +447,7 @@ const /*register*/ char *file;
 
 int
 fmenu2(file)        /* меню из файлов .ashmenu */
-register char *file;
+char *file;
 {
 	extern int unlink(); /*workaround define*/
 
@@ -524,12 +511,12 @@ fmsgatt(s)
 	return(0);
 }
 
-int
-kshow(s)
+#ifdef DEBUG_KSHOW
+int kshow(s)
 /*
  * Показать программу настройки (для отладки)
  */
-/*register*/ const char *s;
+const char *s;
 {
 	char tmps[300];
 	register int i, j;
@@ -554,3 +541,4 @@ kshow(s)
 	}
 	return(1);
 }
+#endif

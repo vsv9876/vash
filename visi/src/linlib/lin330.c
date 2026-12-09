@@ -82,7 +82,7 @@ int v;
 	return(i);
 }
 
-static edinfo( infflg )
+static void edinfo( infflg )
 register int infflg;
 {
 	char *s;
@@ -252,7 +252,7 @@ wchar_t *wcs;
 /*
  * write on screen visible part of string object
  */
-static w_v_obj(wcsobj, vsize, /*i, */vshift)
+static void w_v_obj(wcsobj, vsize, /*i, */vshift)
 wcsobj_t *wcsobj;
 int vsize;	/* size of visible part of wcsobj->wcs */
 /*int i;		/* current position of cursor which have to be visible anyway */
@@ -314,7 +314,7 @@ int size;
 /*
  *  initial map of string in buffer
  */
-wc_init(wc_s, size)
+void wc_init(wc_s, size)
 wchar_t *wc_s;
 int	size;
 {

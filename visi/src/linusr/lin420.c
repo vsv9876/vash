@@ -26,7 +26,7 @@
 /* СТАНДАРТНОЕ УПРАВЛЕНИЕ ПЕРЕКЛЮЧАТЕЛЕМ */
 /*---------------------------------------*/
 
-cvt_a(line, cod, mod, str)
+int cvt_a(line, cod, mod, str)
 LINE    *line;
 kbcod       cod;
 char     *mod;

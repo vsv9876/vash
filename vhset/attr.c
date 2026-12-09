@@ -4,6 +4,7 @@
 **      +----------+    ВИДЕОТЕРМИНАЛОВ
 **/
 
+#include <stddef.h>
 #include <stdio.h>
 #include "line.h"
 #include "line0.h"
@@ -82,7 +83,8 @@ char *varl;
 	return( (LINE *)(0) );
 }
 
-ref_co(line, cod)
+void ref_co(LINE *line, kbcod cod);
+void ref_co(line, cod)
 register LINE *line;
 kbcod   cod;
 /* refresh lines with fg/bg direct togglers */
@@ -96,10 +98,9 @@ kbcod   cod;
 			continue;
 		w_line(l);
 	}
-	return( 0 );
 }
 
-cvt_atr(line, cod, mod, str)
+int cvt_atr(line, cod, mod, str)
 /*---------------------------------*/
 /* формат для изображения лог.типа */
 /*---------------------------------*/
@@ -121,10 +122,10 @@ char   *str;
 		w_chr((char)(lpainp[attr].lpa_p));
 
 		w_str(line->varl);
-/*
+#if 0
 		if (attr & TXT)
 			repage();
-*/
+#endif
 	}
 	return(TRUE);
 }
@@ -147,7 +148,7 @@ register LINE *line;
 	return( (LINE *)(0) );
 }
 
-sgrtst(line, cod)
+int sgrtst(line, cod)
 LINE *line;
 kbcod cod;
 {
@@ -215,7 +216,7 @@ LINE *lbase;
 }
 
 /* копипаста из cvt_va... */
-cvt_sgr(line, cod, mod, str)
+int cvt_sgr(line, cod, mod, str)
 /*------------------*/
 /* формат для цвета */
 /*------------------*/
@@ -225,13 +226,15 @@ char *mod;
 char *str;
 {
 	char outstr[20];	/* строка для формирования вывода */
-	int i;
+	size_t i;
 	int posp;
 	LINE *line4;	/* указатель на базовую линию в 4-й строке */
 	register LPA *lpap;
 	char *sgr_v;
 
-	i = (int) line->varl;   /* a cast from pointer to int: that's it (since ash1.0) */
+	i = (size_t)line->varl;   /* a cast from pointer to int: that's it (since ash1.0)
+	cleaned to size_t in vash v2.1.8 */
+
 	if (*mod == 'w') {
 		if (sgrmode >= 2) {
 			/*strcpy(outstr, ". .");*/
@@ -293,7 +296,7 @@ char *str;
 static char fgbg_list[] =    "012345679";
 static char fgbg_cod[]  = "9- 01234567+";
 
-int showcs(fgbg, cp, br, ci)
+void showcs(fgbg, cp, br, ci)
 /* show color strip */
 char *fgbg; /* clear show area if NULL */
 char cp;	/* color pointer */
@@ -435,8 +438,9 @@ int br_bg2;
 	}
 }
 
-/* decode old SGR string, assumed format like 34;44 or 44;34 or 94;104 or 104;94 */
-sgr_decode(sgra, fgp, bgp, brifgp, bribgp)
+/* decode old SGR string,
+ * assumed format like 34;44 or 44;34 or 94;104 or 104;94 */
+void sgr_decode(sgra, fgp, bgp, brifgp, bribgp)
 char *sgra;	/* string with SGR attributes to be scaned */
 char *fgp;
 char *bgp;
@@ -477,7 +481,7 @@ int *bribgp;
 /*
  * format SGR string with new parameters
  */
-sgr_encode(s, fgp, bgp, brifg, bribg)
+void sgr_encode(s, fgp, bgp, brifg, bribg)
 char *s; /* output string */
 char *fgp;
 char *bgp;
@@ -515,14 +519,14 @@ int *bribg;
 }
 
 /* color brightness formatting -- copy&paste from cvt_co() */
-cvt_cb(line, cod, mod, str)
+int cvt_cb(line, cod, mod, str)
 LINE   *line;
 kbcod   cod;
 char   *mod;
 char   *str;
 {
 	char    outstr[20];      /* строка для формирования вывода */
-	int     lpax;			/* index for lpa[] */
+	size_t     lpax;			/* index for lpa[] */
 	/* row on screen page: 'fg' or 'bg' 1st char significant only, see attr.cv */
 	char    fbx;
 
@@ -537,7 +541,7 @@ char   *str;
 	/*Rbrifg = Rbribg = Wbrifg = Wbribg = 0;*/
 
 	fbx = ((char *)line->cvts)[0];	/* only 1st symbol of field is significant */
-	lpax = (int)line->varl; /* lpa*[] index*/
+	lpax = (size_t)line->varl; /* lpa*[] index*/
 	if (!(fbx == 'f' || fbx == 'b')) {
 		w_msg(ERR, "internal, cvt_cb(): line.cvts has wrong value");
 		return(FALSE);
@@ -604,14 +608,14 @@ char   *str;
 }
 
 /* color control formatting */
-cvt_co(line, cod, mod, str)
+int cvt_co(line, cod, mod, str)
 LINE   *line;
 kbcod   cod;
 char   *mod;
 char   *str;
 {
 	char    outstr[20];      /* строка для формирования вывода */
-	int     lpax;			/* index for lpa[] */
+	size_t     lpax;			/* index for lpa[] */
 	char    fbx;			/* row on screen page: 'fg' or 'bg' 1st char significant only, see attr.cv */
 	const char *s;
 	int		gv;
@@ -629,7 +633,7 @@ char   *str;
 
 	s = line->cvts;
 	fbx = s[0];
-	lpax = (int)line->varl; /* lpa*[] index*/
+	lpax = (size_t)line->varl; /* lpa*[] index*/
 	if (!(fbx == 'f' || fbx == 'b')) {
 		w_msg(ERR, "internal, cvt_co(): line.cvts has wrong value");
 		return(FALSE);
@@ -748,7 +752,7 @@ static void err_csel()
 	w_str(fgbg_cod);
 }
 
-sgr_csel(line, cod, out)
+int sgr_csel(line, cod, out)
 /*редактор атрибутов цвета (SGR composer-selector)*/
 LINE *line;
 kbcod cod;
@@ -878,7 +882,7 @@ kbcod cod;
 }
 #endif
 
-cvt_va(line, cod, mod, str)
+int cvt_va(line, cod, mod, str)
 /*---------------------*/
 /* формат для атрибута */
 /*---------------------*/
@@ -888,7 +892,7 @@ char   *mod;
 char   *str;
 {
 	char    outstr[6];      /* строка для формирования вывода */
-	int     i;
+	size_t     i;
 	int     va;             /* видеоатрибуты ( флаги ) */
 	register int *ap;       /* указатель на атрибут */
 	LINE *line4;   /* указатель на базовую линию в 5-й строке */
@@ -897,7 +901,7 @@ char   *str;
 	char *smask;
 
 	va = *(int *)line->cvts;
-	i = (int)line->varl;
+	i = (size_t)line->varl;
 
 	if(*mod == 'w') {
 		if (sgrmode & 1) {
@@ -979,7 +983,7 @@ char   *str;
 }
 #endif
 
-cvt_pmt(line, cod, mod, str)
+int cvt_pmt(line, cod, mod, str)
 /*----------------------*/
 /* формат для подсказки */
 /*----------------------*/
@@ -988,10 +992,10 @@ kbcod   cod;
 char   *mod;
 char   *str;
 {
-	int     i;
+	size_t     i;
 	kbcod tmpcod;
 
-	i = (int)line->varl;
+	i = (size_t)line->varl;
 
 	if(*mod == 'w') {
 		sprintf(str, "%c %c",
@@ -1034,7 +1038,7 @@ extern  int     cvt_pim();
  */
 #include "attr.i"
 
-cvt_pi(line, cod, mod, str)
+int cvt_pi(line, cod, mod, str)
 LINE   *line;
 kbcod   cod;
 char   *mod;
@@ -1063,7 +1067,7 @@ char   *str;
 	return(TRUE);
 }
 
-cvt_pim(line, cod, mod, str)
+int cvt_pim(line, cod, mod, str)
 LINE   *line;
 kbcod   cod;
 char   *mod;
@@ -1090,7 +1094,7 @@ char   *str;
 	return(TRUE);
 }
 
-show_pi()
+void show_pi()
 /* alternate mode: Input/Output; called from uspage() below */
 {
 	LINE *l;
@@ -1110,12 +1114,14 @@ static  char    helpf[] = "vhseta.lb";
 
 
 static LINE *cline = (LINE *)-1;
-uspage(page, phline)
+
+void uspage(page, phline)
 /*-----------------------------*/
 /* special for vhset
 /*-----------------------------*/
 LINE *page;
-LINE *phline;           /* pointer to instant page with help screen */
+/*LINE *phline;           /* pointer to instant page with help screen */
+void *phline;
 {
     kbcod   cod;
 
@@ -1156,24 +1162,25 @@ LINE *phline;           /* pointer to instant page with help screen */
 			break;
 		case KB_EX :
 			/*NOBREAK*/
-			return 0;
+			return;
 		case '?':
 		case KB_HE:
 			w_help(phline);
 			/*w_page(page);*/
 			repage();
 			break;
-		default:   /* w_emsg("");     /* clear message string */
+		default:
+			/* w_emsg("");     /* clear message string */
 			break;
 		}
     }
 }
 
-pag_a()
+int pag_a(void)
 /*---------------------*/
 /* настройка атрибутов */
 /*---------------------*/
 {
 	uspage(linem, helpf);
-	return(TRUE);
+	return(1);
 }

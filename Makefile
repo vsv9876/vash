@@ -17,6 +17,7 @@ DESTDIR	= $(TOPDIR)/BLD
 VERSN	= "1."
 # distribution dependent (eg /usr/local for FreeBSD)
 DEST  = /usr
+DEBUG =
 
 # main config file (name hard-coded inside ./configure)
 BLDCFG	= BLD.cfg
@@ -90,7 +91,13 @@ prep config:;
 debug:;
 	./configure -d
 
-showconfig:
+clang:;
+	./configure -s=Linux-clang -d
+
+static:;
+	./configure -S
+
+show showconfig:
 	@echo '***** '$(BLDCFG)' variables configured:'
 	@echo PATH=$(PATH)
 	@echo DEST=$(DEST)
@@ -98,6 +105,7 @@ showconfig:
 	@echo TOPDIR=$(TOPDIR)
 	@echo PKGBLD=$(PKGBLD)
 	@echo CC=$(CC)
+	@echo DEBUG=$(DEBUG)
 	@echo LINKER=$(LINKER)
 	@echo VISI=$(VISI)
 	@echo TERMLIB=$(TERMLIB)

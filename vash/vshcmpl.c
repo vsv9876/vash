@@ -10,36 +10,37 @@
 #include <string.h>
 #include <stdio.h>
 #include <sys/stat.h>
+#include <fcntl.h>
+#include <sys/stat.h>
 #include "line.h"
 #include "assist.h"
+#include "astat.h"
 #include "slist.h"
 
 /*#define DEBUGS 1 /*debug TAB completion printout*/
 
-/*#define BUFSMAX 4000*/
-#define BUFSMAX 4*STRBUF
 
-extern char *getenv();
 /* suggestion mode */
 enum sugg_mode { path_cmd, command, cd_dir, file_dir, flag1, flag2 } ;
 static const char *s_debug[] = { "path_cmd", "command", "cd_dir", "file_dir", "flag1", "flag2", (char *)0 };
 enum sugg_mode s_mode;
 
 SLIST_HEAD *sgglist;
-static hlp_onscreen = 0;
+static int hlp_onscreen = 0;
 
 static char tstats[6];  /* type+mode from stat() filled in cmpl_stat */
 
 /*#define wchar wchar_t*/
 
 
-char *cmpl_stat(s_dir, s_base, s_ins)
+static char *cmpl_stat(s_dir, s_base, s_ins)
 wchar_t *s_dir;
 wchar_t *s_base;
 wchar_t *s_ins;
 {
+	static  char rwxs[4];
     struct stat statbuf;
-    extern char *rwxmode();
+
     char  tmps_buf[U8_STRBUF];
     char *tmps;
     char  ftype;	/* file (or dir) type */
@@ -86,7 +87,7 @@ wchar_t *s_ins;
 			    ftype = '*';
 			    break;
 	    }
-	    s = rwxmode(&statbuf);
+	    s = rwxmode(&rwxs[0], &statbuf);
 	    sprintf(tstats, "%c%3.3s", ftype, s);
 	}
 	return tstats;
@@ -95,7 +96,7 @@ wchar_t *s_ins;
 /*
  * check a candidat for completion
  */
-int sgg_valid(s_dir, s_base, s_ins)
+static int sgg_valid(s_dir, s_base, s_ins)
 wchar_t *s_dir;
 wchar_t *s_base;
 wchar_t *s_ins;
@@ -141,7 +142,7 @@ static int old_n = 0;
 static int old_chk = 0;
 static int n_cur_co = 0; /* n в начале последней колонки показанной в предыдущий раз*/
 static int maxover = 0; /* флаг если последняя колонка вышла за пределы экрана */
-int hlp_clear() {
+void hlp_clear() {
 	old_n = old_chk = n_cur_co = maxover = 0;
 }
 
@@ -293,7 +294,7 @@ int hlp_compl_notused()
  * fill sugg.string if found exact one candidat
  * NOTE: patterns stored without escapes
  */
-int sh_sugg(dirp, patt, from/*, insp*/)
+static int sh_sugg(dirp, patt, from/*, insp*/)
 wchar_t *dirp;
 wchar_t *patt;
 char *from;	/* shell command to get context of suggestion */
@@ -357,7 +358,7 @@ ret:
  * потому что все строки в sgglist уже имеют общую часть s_base
  *
  */
-wchar_t *sgg_ext(s_base)
+static wchar_t *sgg_ext(s_base)
 wchar_t *s_base;
 {
 	static  wchar_t s_buf[STRBUF] = L"";
@@ -415,7 +416,7 @@ wchar_t *s_base;
  *   if content equal, leave 1st one then squeeze;
  * return number of elements in array when squeeze done
  */
-int sdedup(pathp, maxnpath)
+static int sdedup(pathp, maxnpath)
 char *pathp[];
 int maxnpath;
 {
@@ -429,7 +430,7 @@ int maxnpath;
 					/* remove duplicated element and squeeze array */
 					pathp[n2] = pathp[n2 + 1]; n2++;
 				}
-				pathp[n2] = '\0'; maxnpath -= 1;
+				pathp[n2] = NULL/*'\0'*/; maxnpath -= 1;
 			}
 		}
 	}
@@ -443,7 +444,7 @@ int maxnpath;
  * заполняет список подходящих вариантов.
  * возвращает количество найденных вариантов,
  */
-int do_compl(/*s_mode, *//*insp,*/ dirp, basep, av0)
+static int do_compl(/*s_mode, *//*insp,*/ dirp, basep, av0)
 /*char *insp; /* pointer to suggestion string to be inserted */
 wchar_t *dirp; /* pointer to dir */
 wchar_t *basep; /*pointer to base */

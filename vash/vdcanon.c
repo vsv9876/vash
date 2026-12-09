@@ -14,7 +14,7 @@ extern void onintr(int);
  *      we are of course assuming that the file system is standardly
  *      constructed (always have ..'s, directories have links)
  */
-dcanon(cp)
+void dcanon(cp)
 	char *cp;
 {
 	register char *p, *sp;
@@ -65,7 +65,8 @@ dcanon(cp)
 
 int
 prefix(sub, str)
-	register char *sub, *str;
+register char *sub;
+register char *str;
 {
 
 	for (;;) {

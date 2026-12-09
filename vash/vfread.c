@@ -19,15 +19,8 @@
 #include "line.h"
 #include "assist.h"
 
-static stopvfread = 0;
+static int stopvfread = 0;
 static FILE *vfr_fp;
-
-/*ARGSUSED*/
-void sig_vfread(signo)
-{
-		stopvfread = 1;
-		ungetc('\0', vfr_fp);
-}
 
 int itmbsz_ex = -1;
 /*

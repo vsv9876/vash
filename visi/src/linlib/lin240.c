@@ -67,11 +67,13 @@ extern  KBL     kbl[];      /* ОПИСАНИЕ ВОЗМОЖНОСТЕЙ ТЕР�
 extern  int     kpadon;    /* ФЛАГ: ДОПОЛНИТЕЛЬНАЯ КЛАВИАТУРА ВКЛЮЧЕНА */
 extern int		sgrmode;   /* initial monochrome */
 
+/*
 #ifdef DEMOS2
 extern  char *getenv();
-#endif /*DEMOS2*/
+#endif DEMOS2
+*/
 
-do_kbl()
+int do_kbl(void)
 /*--------------------------------*/
 /* ВЫПОЛНИТЬ НАСТРОЙКУ КЛАВИАТУРЫ */
 /*--------------------------------*/
@@ -183,7 +185,7 @@ cont1:
 
 #ifndef UASDEBUG
 			/* verify place of insertion */
-			for(i=ibeg, ibeg++; t_cods = kbl[i].t_cod; i++ ) {
+			for(i=ibeg, ibeg++; (t_cods = kbl[i].t_cod); i++ ) {
 				if(t_cods == t_cod) {
 					/* label scan */
 					/*kbl[i].t_knm = malloc(KBLSIZE);*/
@@ -253,8 +255,8 @@ cont1:
 				lpapset[1] = &lpainp[*str & 07];
 				for(i = 0; i < 2; i++) {
 					lpap = lpapset[i];
-					for(os = lpap->lpa_sgr; *s != '\0' && *s != '\n' && *s != '\t'; *os++,*s++) {
-						*os = *s;
+					for(os = lpap->lpa_sgr; *s != '\0' && *s != '\n' && *s != '\t'; /**os++,*s++*/) {
+						*os++ = *s++;
 					}
 					*os = '\0'; s++; /* skip <TAB> before next GSR*/
 				}
@@ -275,8 +277,8 @@ cont1:
 				lpap->lpa_a |= (*s++ & 07);
 				/* ANSI Color GSR, after <TAB> separator */
 				if (*s++ == '\t') {
-					for(os = lpap->lpa_sgr; *s != '\0' && *s != '\n' && *s != '\t'; *os++,*s++) {
-						*os = *s;
+					for(os = lpap->lpa_sgr; *s != '\0' && *s != '\n' && *s != '\t'; /**os++,*s++*/) {
+						*os++ = *s++;
 					}
 					*os = '\0';				}
 			}

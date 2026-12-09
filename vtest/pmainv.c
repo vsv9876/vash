@@ -29,7 +29,8 @@ static long   vl = 99999999;
 extern int p_navi();
 extern int p_suputf8();
 
-mkexit()
+int mkexit(void);
+int mkexit()
 {
 	ex_flg = 1;
 
@@ -71,8 +72,8 @@ kbcod cod;
 
 }
 
-
-static sout2()
+static void sout2(void);
+static void sout2()
 {
 	unsigned char *s;
 
@@ -122,6 +123,8 @@ void vmain()
 	LINE *cline;
 	cline = 0;
 
+	cline = linem;
+
 	sigwinch(0);
 	er_pag();
 	w_page(linem);
@@ -146,7 +149,8 @@ void vmain()
 
 		case '+': case '=':  sout2(); break;
 		case KB_HE:
-			w_help("no_help.lb"); w_page(linem);
+			w_help("no_help.lb");
+			w_page(linem);
 			/*w_emsg("no_help.lb"); w_page(linem);*/
 			break;
 		case KB_EX :

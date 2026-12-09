@@ -82,8 +82,8 @@ if [ x${PAGER} = x ]; then
     export LESS
 fi
 # ~/.bashrc aliases
-# (only working if 'sh -c <command>'
-#  eg commands ends with ';')
+# only working if 'sh -c <command>'
+# (for example invoke vash command ends with ';')
 #
 # make sure your .bashrc contains option: 
 #	shopt -s expand_aliases
@@ -99,7 +99,8 @@ fi
 #PS1='vash % '; export PS1
 
 if [ x${VASH} = x ]; then
-    VASH=swHST
+	# list available option: vash -h
+    VASH="+swpTHS"
 
     # X11 window manager decoration on xterm window
     onxterm=0
@@ -113,8 +114,7 @@ if [ x${VASH} = x ]; then
         onxterm=0;;
     esac
     VASH=p$VASH
-    if [ 1 -eq $onxterm ]; then
-    	# now compiled into vash binary:
+    if [ $onxterm -eq 1 ]; then
     	VASH=x$VASH
     fi
 

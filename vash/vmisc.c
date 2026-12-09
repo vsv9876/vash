@@ -70,8 +70,8 @@ const char *cmd;
 static time_t prevtime = (time_t)0;
 static int nxtjflag;
 
-void
-showtime(on)
+void showtime(on)
+int on;
 /* Управление семафором часов и др. асинхронных заданий */
 {
 	nxtjflag = on;
@@ -83,14 +83,14 @@ showtime(on)
 #endif
 }
 
-showclck()
+void showclck()
 /*
  * show system clock if no active jobs
  */
 {
 	time_t curtime;
 	struct tm *tp;
-	struct tm *localtime();
+
 	char tmps[12] = "";
 
 	if (vflag.clockf || vflag.jobshow) {
@@ -126,12 +126,13 @@ showclck()
 
 void
 showitem(on)
+int on;
 /*
  * Показать пункт меню указанный курсором или общее количество помеченных пунктов
  */
 {
 	char tmps[33] = "";
-	char file[256*4];
+
 	int n;
 	LINE pline; /* patch line, show over current line */
 
@@ -197,7 +198,6 @@ chckmail()
  * Проверить наличие новой почты
  */
 {
-    extern char *getenv();
     static time_t mchktime = (time_t)0; /* для запом. даты записи ящика*/
     static time_t mboxtime;             /* дата записи ящика из stat */
     struct stat mailstat;
@@ -250,7 +250,7 @@ chckmail()
 /*
  * Подключить асинхронные процессы.
  */
-next_j()
+void next_j(void)
 {
 	if (nxtjflag) {
 #ifdef CP_SAV
@@ -494,19 +494,23 @@ LINE *line;
 kbcod
 pmtrobj(pmtstr, obj, size)
 char *pmtstr;   /* строка подсказки */
-u8sobj_t *obj;      /* строковый объект для ввода */
+void *obj;      /* строковый объект для ввода */
 int   size;     /* размер поля для ввода */
 {
 	kbcod cod;
 	LINE  line;
 	wcsobj_t *wobj;
+	u8sobj_t *uobj;
 
-	wobj = (wcsobj_t*)obj;
-	if(wobj->wco_sig == WCO_SIG)
+	wobj = (wcsobj_t *)obj;
+	uobj = (u8sobj_t *)obj;
+	if(wobj->wco_sig == WCO_SIG) {
 		line.flag = WCSOBJ;
-	else if(obj->u8o_sig == U8O_SIG)
+		line.varl = wobj;
+	} else if(uobj->u8o_sig == U8O_SIG) {
 		line.flag = U8SOBJ;
-	else
+		line.varl = uobj;
+	} else
 		return (0);
 
 	line.size = size;
@@ -516,7 +520,6 @@ int   size;     /* размер поля для ввода */
 	line.cvts = (char *)0;
 	line.cvtf = (void *)0;
 	line.test = (void *)0;
-	line.varl = (void*)wobj;
 
 	w_msg(TXT, pmtstr);
 
@@ -573,7 +576,7 @@ const char *hlpmsg;	/* help message after string */
  * sufmode == 1         копируется суффикс с точкой;
  * sufmode == 2         копируется суффикс без точки.
  */
-int
+void
 fnsplit(to, from, sufmode)
 	 char *to;      /* куда копировать */
 register char *from;    /* откуда копировать */
@@ -593,12 +596,12 @@ int sufmode;            /* режим суффикса */
 		saveds = (char *)0;
 	if (sufmode) {
 		/* скопировать суффикс */
-		if (s = saveds) {
+		if ((s = saveds) != NULL) {
 			/* если суффикс был найден */
 			if (sufmode == 2) s++;
 			strcpy(to, s);
 		}
-		return 0;
+		return;
 	}
 	else {
 		/* скопировать имя до точки суффикса */

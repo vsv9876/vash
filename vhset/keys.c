@@ -48,7 +48,7 @@ static KBDESCR keynm[] = {
 /*
  * show label of logical code (kbcod), index is line->lvar
  */
-cvt_keynm (line, cod, mod, str)
+int cvt_keynm (line, cod, mod, str)
 LINE *line;
 kbcod cod;
 char *mod;
@@ -74,7 +74,7 @@ char *str;
 /*
  * show description of logical code, index of keynm
  */
-cvt_keycod (line, cod, mod, str)
+int cvt_keycod (line, cod, mod, str)
 LINE *line;
 kbcod cod;
 char *mod;
@@ -99,10 +99,10 @@ char *str;
 	return(FALSE);
 }
 
-extern  int cvt_sp();
+/*extern  int cvt_sp();*/
 extern  KBL kbl[];
 
-cv_kbl(line, cod, mod, str)
+int cv_kbl(line, cod, mod, str)
 /*----------------------------------------*/
 /* "формат" для ввода нового кода клавиши */
 /*----------------------------------------*/
@@ -168,15 +168,20 @@ char *str;
 	return(TRUE);
 }
 
+static LINE mainm[];
+static char helpf[];
+
 #include "keys.i"
 
 static  char    helpf[] = "vhsetk.lb";
 
-pag_k()
+int pag_k(void)
 /*-----------------*/
 /* НАСТРОЙКА КЛАВИШ*/
 /*-----------------*/
 {
 	u_page(mainm, (LINE *)helpf);
-	return(TRUE);
+	return(1);
 }
+
+

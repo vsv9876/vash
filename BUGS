@@ -4,6 +4,11 @@
 
       KNOWN BUGS...
 
+* malloc/calloc check for final with free...  must be complete!!
+* pmtrstr vs pmtrobj - 1 of 2 have to be remain
+* argv0 have to be removed as unused
+* vcmdh.c:vmdview() cleanup double pointers usage
+
 * zombie in redirect selection: colors SEL not cleaned on invocation
 
 * progress indicator 'fill cmd -- ####' dumps a core on getting huge list

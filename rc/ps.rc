@@ -5,20 +5,23 @@
 #
 #
 |+
-#|# |-f ps -elyHf # jA
-#|$ |-f ps -udt `tty`
+#BSD ancient
+# |# |-f ps -elyHf # jA
+# |$ |-f ps -udt `tty`
 |# |-f ps -o state,user,pid,ppid,tpgid,tty,f,wchan,command -u root
 |# |-@3
-|$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -t `tty`
+# |$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -t `tty`
+|$   |-f ps -o state,pid,ppid,wchan,command -t `tty`
 |$ |-@2
 
 ||
-#
-#|# |-f ps gf -t `tty`
-#|$ |-f ps f -t `tty`
+#modern standard
+# |# |-f ps gf -t `tty`
+# |$ |-f ps f -t `tty`
 |# |-f ps -o state,user,pid,ppid,tpgid,tty,f,wchan,command -u root
 |# |-@3
-|$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -t `tty`
+# |$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -t `tty`
+|$   |-f ps -o state,pid,ppid,wchan,command -t `tty`
 |$ |-@2
 
 |-
@@ -27,6 +30,7 @@
 
 :U7
 :7
-    * *   :exec vash ps.all
-#    * *   _cmdset ps.all
+    * *   _cmdset ps.all
+#    * *   :exec vash ps.all
+
 @ps.common
