@@ -18,11 +18,11 @@
 #include <stdlib.h>
 
 /* declared in "line.h" -- may be redeclared by user */
-void vsignal(ontty)
-int ontty;
+void vsignal(onoff)
+int onoff;
 {
-	if (ontty == 0)
-		vsig_off();
-	else
+	if (onoff)
 		vsig_on();
+	else
+		vsig_off();
 }

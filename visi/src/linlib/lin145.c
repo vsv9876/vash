@@ -12,6 +12,8 @@
  * 
  */
 
+#include <sys/types.h>
+#include <unistd.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <locale.h>
@@ -27,22 +29,21 @@ static  char    devtty[] = "/dev/tty";
 int     vtti;
 #endif
 
-void
+int
 visini() {
-    /* FILE *vttout = stderr; /* see line.h */
-    /* FILE *vttout = stdout; /* see line.h */
-    /* FILE *vttout = fdopen(0, "w+"); /* see line.h */
+	int ok = 1;
 
 	if (!setlocale(LC_CTYPE, "")) {
 			fprintf(stderr, "Can't set the specified locale! "
 					"Check LANG, LC_CTYPE, LC_ALL.\n");
-			exit(1);
+			ok = 0;
 	}
-	setlocale(LC_COLLATE, "");
+	if (ok)
+		setlocale(LC_COLLATE, "");
 #ifdef VTTOUT
-	if((vttout = fopen(devtty, "w")) == NULL) {
+	if (ok && (vttout = fopen(devtty, "w")) == NULL) {
 		fprintf(stderr, "%s: no write access\n", devtty);
-		exit(1);
+		ok = 1;
 	}
 #else
 /*	vttout = stdout;*/
@@ -55,6 +56,24 @@ visini() {
 #endif
 #endif
 
-    int     vtti = 0;
+    int     vtti = STDIN_FILENO;
+
+    if (linctl.argv0 == NULL)
+    	linctl.argv0 = "linlib";
+
+	if (linctl.sid == 0)
+		linctl.sid = getsid( 0 /*getpid()*/);
+
+	if (linctl.pgrp == 0)
+		linctl.pgrp = tcgetpgrp(vtti);
+
+	linctl.edshow =
+			linctl.edinff =
+					linctl.edinsm =
+							linctl.allcod = 1;
+
+	linctl.mb_cur_max = MB_CUR_MAX;
+
+	return(ok);
 }
 

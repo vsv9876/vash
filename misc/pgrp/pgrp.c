@@ -8,7 +8,8 @@
 #include <unistd.h>
 #include <termios.h>
 
-int ttyfd = STDERR_FILENO;
+/*int ttyfd = STDERR_FILENO;*/
+int ttyfd = STDIN_FILENO;
 void out_pid(pid)
 pid_t pid;
 {

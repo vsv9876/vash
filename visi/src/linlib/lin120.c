@@ -12,18 +12,17 @@
  */
 
 
-#include <stdlib.h>
-/*#include <stdio.h>*/
 #include "line.h"
-#include "line0.h"
 
-/* int mb_cur_max = 1; /* used as multibyte encoding indicator */
-LINCTL linctl = {
+LINCTL linctl = { 0 }; /*defined in runtime by visini()*/
+/*
 		"linlib",
+		-1,
+		-1,
 		1,
 		1,
 		1,
 		1,
 		0,
-/*		1,*/
 };
+*/

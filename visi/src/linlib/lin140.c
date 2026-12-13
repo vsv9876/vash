@@ -28,7 +28,7 @@
 /* #include <sys/filio.h> */
 /* #endif */
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 static int debug = 0; /* env VISI_IO= */
 static int debug_vt = 1;
 #endif /*VISI_DEBUG*/
@@ -149,17 +149,17 @@ int sig;
 /*------------------------------*/
 static int vt_off()
 {
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug)
 		printf(" ~vt_off~ ");
 /*	fflush(vttout);         /* СНАЧАЛА ЗАКОНЧИТЬ ВЫВОД */
 #endif /*VISI_DEBUG*/
-	vsignal(1);
+	vsignal(0);
 
 	/*ioctl(vtti, TCSETS, &old);*/
 	/* tcsetattr(vtti, TCSADRAIN, &old); */
 	fflush(stdout);
-	return (tcsetattr(STDOUT_FILENO /*vtti*/, TCSADRAIN/*TCSANOW*/, &t_vtoff));
+	return (tcsetattr(vtti/*STDIN_FILENO*/, TCSADRAIN/*TCSANOW*/, &t_vtoff));
 }
 
 /*----------------------------*/
@@ -167,7 +167,7 @@ static int vt_off()
 /*----------------------------*/
 static int vt_on()
 {
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug)
 		printf(" ~vt_on~ ");
 	fflush(stdout);
@@ -179,7 +179,7 @@ static int vt_on()
 	/*ioctl(vtti, TCSETS, &old);*/
 	/* tcsetattr(vtti, TCSADRAIN, &old); */
 	fflush(stdout);
-	return (tcsetattr(STDOUT_FILENO /*vtti*/, TCSADRAIN/*TCSANOW*/, &t_vton));
+	return (tcsetattr(vtti/*STDIN_FILENO*/, TCSADRAIN/*TCSANOW*/, &t_vton));
 }
 
 static void vt_ini()
@@ -187,7 +187,7 @@ static void vt_ini()
 	static   void       (*fsig)();
 	cc_t i;
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug)
 		printf(" ~vt_ini ");
 	fflush(stdout);
@@ -223,8 +223,8 @@ static void vt_ini()
 	t_vton.c_cc[VSTART] = t_vtoff.c_cc[VSTART];
 	t_vton.c_cc[VSTOP]  = t_vtoff.c_cc[VSTOP];
 */
-	t_vton.c_cc[VMIN ]  = 1; /* TODO check, may be VMIN=VTIME=0 is better ? */
-	t_vton.c_cc[VTIME]  = 0;
+	t_vton.c_cc[VMIN ]  = 1; /* TODO check design of using termios */
+	t_vton.c_cc[VTIME]  = 1;
 #if 0
 	t_vton.c_cc[VLNEXT]   = CNUL;
 	t_vton.c_cc[VDISCARD] = CNUL;
@@ -272,7 +272,7 @@ int ttytst()
  *      P.S.
  *      Поскольку такие терминалы сами по себе продукт
  *      еще тот, то и их поддержка того же уровня -
- *      Здесь результат освоения документации без отладки.
+ *  e    Здесь результат освоения документации без отладки.
  */
 
 int     cyrflg = 0;     /* последний символ пришел латинский */
@@ -319,7 +319,7 @@ ret_c:
 }
 #else
 
-/* вообще-то эта функция читает поток мультибайтовых символов,
+/* эта функция читает поток мультибайтовых символов,
  * но требует асинхронного режима и работает не с потоком, а с дескриптором файла;
  *
  * чтение выполняется в режиме за одно обращение к этой функции - один байт, а
@@ -348,13 +348,22 @@ ttyinp()
 			fflush(vttout);
 		}
 	}
+#if 0
+	/*TODO block signals before tcsetpgrp*/
+	if(tcsetpgrp(vtti, linctl.pgrp)) {
+		perror("\r\nttyinp(): tcsetpgrp v.pgrp");
+	}
+#endif
+
 	if (read(vtti, cc, 1) < 0) {
 #if 0
 		io_set(VT_ON);
 #endif
 		perror("\r\nread(vtti)");
 		fprintf(stderr, "\r\n-- missed tcsetpgrp ?--\n");
-		raise(SIGSTOP/*TTIN*/);
+#if 0
+		 raise(SIGSTOP/*TTIN*/); /*WTF? debug?*/
+#endif
 		/*exit(1);*/
 	}
 	c = cc[0] & 0377;
@@ -387,7 +396,7 @@ register int flags;
 	int ret;
 	const char *tmps;
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	/* check environment 1st */
 	if (debug_vt) {
 		if ((tmps = getenv("VISI_DEBUG_IO")) != NULL)
@@ -410,7 +419,7 @@ register int flags;
 		/* переключение keypad приходится делать из-за
 		 * повсеместного распространения termcap-описания для vt100, xterm,
 		 * в котором клавиши со стрелками правильно работают
-		 * только при включенном keypad
+		 * только при включении keypad
 		 */
 		if(flags & VT_ON) { /*IO_VIDEO*/
 			fflush(stdout);

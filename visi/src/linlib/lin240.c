@@ -65,7 +65,6 @@ extern  LPA     lpainp[];
 extern  LPA     lpaout[];
 extern  KBL     kbl[];      /* ОПИСАНИЕ ВОЗМОЖНОСТЕЙ ТЕРМИНАЛА */
 extern  int     kpadon;    /* ФЛАГ: ДОПОЛНИТЕЛЬНАЯ КЛАВИАТУРА ВКЛЮЧЕНА */
-extern int		sgrmode;   /* initial monochrome */
 
 /*
 #ifdef DEMOS2

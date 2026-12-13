@@ -43,7 +43,6 @@ SCRN scrn = { 0 };
 /* defined in lin210.c */
 extern  LPA lpaout[];
 extern  LPA lpainp[];
-extern  int sgrmode;
 
 #define AW_INIT_STATE (A_SO|A_US|A_MD)
 #define NOCOLOR (char *)0

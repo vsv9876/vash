@@ -41,7 +41,7 @@ extern  int     mark_o;
 /*static int n; 	*//* vj slot table index, moved to vjobs.c  */
 /*static reapsig = 1;		*//* reapchk on SIGCHLD if == 1 */
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 static int debug = 0;
 static int debug_ok = 1;
 #endif
@@ -63,12 +63,12 @@ void *hdlr;
 	}
 }
 
-
+#if VASH_JC
 void blk_on(void) /*normal video mode */
 {
 	sigset_t sblock;
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	char *tmps;
 
 	/* check environment 1st */
@@ -96,20 +96,22 @@ void blk_on(void) /*normal video mode */
 /*	sigaddset(&sblock, SIGCHLD);*/
 #endif
 	sigprocmask(SIG_BLOCK, &sblock, NULL);
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug) {
 		printf("! ");
 		fflush(stdout);
 	}
 #endif /*VISI_DEBUG*/
 }
+#endif
 
+#if VASH_JC
 void blk_new(void) /*starting a child*/
 {
 	sigset_t sigs;
 	struct sigaction sa;
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug) {
 		printf(" !<new");
 		fflush(stdout);
@@ -134,7 +136,7 @@ void blk_new(void) /*starting a child*/
 	sigaddset(&sigs, SIGCHLD);
 	sigprocmask(SIG_UNBLOCK, &sigs, NULL);
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug) {
 		printf("! ");
 		fflush(stdout);
@@ -146,7 +148,7 @@ void blk_off(void) /*unblock just before reap / do waiting*/
 {
 	sigset_t sblock;
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug) {
 		printf(" !<off");
 		fflush(stdout);
@@ -161,7 +163,7 @@ void blk_off(void) /*unblock just before reap / do waiting*/
 	sigaddset(&sblock, SIGTTOU);
 	sigaddset(&sblock, SIGTTIN);
 	sigprocmask(SIG_BLOCK, &sblock, NULL);
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug) {
 		printf("! ");
 		fflush(stdout);
@@ -185,20 +187,23 @@ int on;
 		sigprocmask(SIG_UNBLOCK, &sigset, NULL);
 }
 
+#endif
+
 int Tpgrp(pgrp, tmsg, emsg)
 const pid_t pgrp;
 const char *tmsg;	/*trace message */
 const char *emsg;
+#if VASH_JC
 {
 	int ret, err;
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (debug) {
 		printf(" %%%s ", tmsg);
 		fflush(stdout);
 	}
 #endif
-	if ((ret = tcsetpgrp(STDOUT_FILENO, pgrp)) < 0) {
+	if ((ret = tcsetpgrp(vtti/*STDOUT_FILENO*/, pgrp)) < 0) {
 		err = errno;
 		fprintf(stderr, "vash: ");
 		errno = err;
@@ -207,6 +212,11 @@ const char *emsg;
 	fflush(stdout);
 	return(ret);
 }
+#else
+{
+	return 0;
+}
+#endif
 
 /*same on SIGTSTP, SIGCHLD */
 void onchld(signo)
@@ -225,17 +235,15 @@ void on_onchld(void)
 {
 #if VISI_SIG_POSIX
 	struct sigaction sa;
-#if 1
+
 	sigaction(SIGCHLD, NULL, &sa);
 	sa.sa_handler = onchld;
 	sa.sa_flags = SA_RESTART /*| SA_NOCLDWAIT*/ /* | SA_SIGINFO*/;
 /*	sigemptyset(&sa.sa_mask);*/
 
 	sigaction(SIGCHLD, &sa, NULL);
-#else
-	Signal(SIGCHLD, onchld);
-#endif
 
+	Signal(SIGCHLD, onchld);
 #else
 	signal( SIGCHLD, &onchld );
 #endif
@@ -346,9 +354,9 @@ int jn;
 	pid_t pid, ok, ret;
 	int wpid;
 	struct termios ts;
-
+#if VASH_JC
 	blk_sigchld(1);
-
+#endif
 	errno = 0;
 	pid = vj[jn].pid;
 	si.si_pid = si.si_signo = si.si_status = si.si_code = 0;
@@ -373,15 +381,17 @@ int jn;
 			 * save tty mode of FG job -- will be restored by fg command
 			 */
 			fflush(stdout);
-			tcgetattr(STDOUT_FILENO, &ts);
+			tcgetattr(vtti/*STDOUT_FILENO*/, &ts);
 			memcpy(&(vj[jn].ts), &ts, sizeof(struct termios));
 			vj[jn].ts_saved = 1;
 		}
 /*		Tpgrp(v.pid, "reapw() return", "reapw return");*/
 	}
+#if VASH_JC
 	Tpgrp(v.pid, "reapw(),Tpgrp()", "reapw Tpgrp waitid()");
 
 	blk_sigchld(0);
+#endif
 	return (ret);
 }
 
@@ -390,7 +400,7 @@ int jn;
  *   process terminated or stoped;
  * return waitstatus;
  */
-int reapw_NOUSED(jn)
+int reapw_NOTUSED(jn)
 int jn;
 {
 	pid_t pid;
@@ -421,7 +431,7 @@ int jn;
 		 * save tty mode -- will be restored by fg command
 		 */
 		fflush(stdout);
-		tcgetattr(STDOUT_FILENO, &ts);
+		tcgetattr(vtti/*STDOUT_FILENO*/, &ts);
 		memcpy(&(vj[jn].ts), &ts, sizeof(struct termios));
 		/*sleep (1);*/
 		vj[jn].ts_saved = 1;
@@ -453,7 +463,7 @@ int execmode;
 /*	int options;*/
 /*	void (*sigint)();*/
 	int i;
-	int ok;
+	int ok = 0;
 	struct termios ts;
 
 	forked = nowait = 0;
@@ -471,20 +481,22 @@ int execmode;
 		chld = fork();
 
 	if (chld == 0) {	/* child */
-
+#if VASH_JC
 		blk_new();
+#endif
 
 		chld = getpid();
 		/*blk_new();*/
+#if VASH_JC
 		if ((ok = setpgid(chld, 0 /*chld*/)) < 0)
 			perror("vash: child setpgid");
-
 		if (forked) {
 			if (0 == nowait) {
 				if ((Tpgrp(chld, "new.chld", "fg tcsetpgrp 1") >= 0))
 					/*io_set(VT_OFF)*/;
 			}
 		}
+#endif
 /*		io_set(VT_OFF);*/
 		/* canonical close files; 20 is a retro -- TODO a modernize */
 		for (i = 20; i > 2; i--) {
@@ -492,7 +504,7 @@ int execmode;
 		}
 		/**/
 
-		execve(argv0, argv, environ);
+		/*execve(argv0, argv, environ);*/
 		execvp(argv0, argv);
 		fprintf(stderr, "vash: launch failed: %s\n", argv0);
 		if ( ! forked)
@@ -505,6 +517,7 @@ int execmode;
 	}
 	/*else {*/
 	/* parent (the vash itself) */
+#if VASH_JC
 	blk_on();
 	if (forked) {
 		/*repeat setting for child in parent process */
@@ -515,11 +528,12 @@ int execmode;
 		}
 	}
 	/* complete the launch: check if set setpgid+tcsetpgrp back to parent */
-	if(v.pid != getpgrp() /*0 == nowait*/) {
+	if(v.pid != getpgrp()) {
 		if ((ok = setpgid(v.pid, v.pgrp/*0*/)) < 0)
 			/*perror("vash: VASH setpgid")*/;
 		Tpgrp(v.pid, "new.chld", "fg tcsetpgrp 3");
 	}
+#endif
 	/*}*/
 	/**/
 	/* fill child job registry record */
@@ -789,7 +803,9 @@ int  execpref;
 	if (cmdlbl == (char *)0) {
 		cmdlbl = cmd2;  /* саму команду и показать */
 	}
-	/*Warning! no IO_VIDEO mode reasonable below this point */
+	/*
+	 * Warning! no reasonable IO_VIDEO mode below this point
+	 */
 
 	n = vj_new(bg); /* prevent vj table overflow */
 	if (n < 0) {

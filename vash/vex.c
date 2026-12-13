@@ -20,8 +20,6 @@ extern  char    buildd[];
 
 extern  int     y0_top;
 
-extern int sgrmode;
-
 /*const char   *onoff[] = { "[ ]", "[X]", 0 };*/
 const char   *onoff[] = { "[ ]", "[*]", 0 };
 
@@ -59,11 +57,11 @@ const IN_PORTS inport[] = {
 	{ "versn",      &v.versn },
 	{ "vexdir",     &vexdir },
 	{ "vashrc",     &v.rc },
-	{ "Coutf",          &Coutf },
-	{ "Csubs",          &Csubs },
-	{ "Crepf",          &Crepf },
+	{ "Coutf",          &Coutf[0] },
+	{ "Csubs",          &Csubs[0] },
+	{ "Crepf",          &Crepf[0] },
 	{ "Cfill",          &Cfill },
-	{ "Cfill_",        &Cfill_s },
+	{ "Cfill_",        &Cfill_s[0] },
 	{ "onoff",      onoff },
 	{ "t_ymax",     t_ymax },
 	{ "pF",         &vflag.panelf },

@@ -525,7 +525,7 @@ int bg;
 				/*restore saved tty mode on suspend*/
 				memcpy(&ts, &(vj[n].ts), sizeof(struct termios));
 				fflush(stdout);
-				tcsetattr(STDOUT_FILENO, TCSADRAIN, &ts);
+				tcsetattr(vtti/*STDOUT_FILENO*/, TCSADRAIN, &ts);
 			} else {
 				io_set(VT_OFF);
 			}

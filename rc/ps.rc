@@ -18,11 +18,11 @@
 #modern standard
 # |# |-f ps gf -t `tty`
 # |$ |-f ps f -t `tty`
-|# |-f ps -o state,user,pid,ppid,tpgid,tty,f,wchan,command -u root
-|# |-@3
-# |$ |-f ps -o state,pid,ppid,tpgid,tty,f,wchan,command -t `tty`
-|$   |-f ps -o state,pid,ppid,wchan,command -t `tty`
-|$ |-@2
+|#     |-f ps -o state,user,pid,ppid,sid,pgid,tpgid,tty,f,wchan,command -u root
+|#     |-@3
+|$     |-f ps -o state,pid,ppid,pgid,tpgid,tty,f,wchan,command
+# |$   |-f ps -o state,pid,ppid,wchan,command -t `tty`
+|$     |-@2
 
 |-
 

@@ -52,7 +52,6 @@ const char   *sgrms[] = {
 /*		"#4-color256   ",*/
 /*		"#5-color256+bw",*/
 		0 };
-extern int		sgrmode; /*global LINLIB mode*/
 
 LINE linem[];
 

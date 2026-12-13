@@ -11,6 +11,8 @@
  *
  */
 
+#include <unistd.h>
+
 #ifndef line_h_def
 #define line_h_def
 
@@ -18,14 +20,14 @@
 #include <stdio.h>
 #include <wchar.h>
 
-#define VISI_SIG_POSIX 1	/* =1 use sigaction() for signals; =0 use signal() */
+#define VISI_SIG_POSIX 0	/* =1 use sigaction() for signals; =0 use signal() */
 
 
 #if _POSIX_C_SOURCE >= 200112L
 /* need for nanosleep() used in place of sleep();
  * not used in productive version of visi/library */
 
-/*#define VISI_DEBUG		/* trace messages for VISI internals */
+#define VISI_DEBUG 0	/* =1 enable trace messages for VISI internals, see ./vv */
 
 #endif
 
@@ -261,16 +263,16 @@ typedef struct  {
  * io_set flags
  */
 #define IO_VIDEO  0000001       /* no echo, output in terminal codes */
-#define IO_TTYPE  0000002       /* usual cooked tty mode - обычный телетайпный режим */
+#define IO_TTYPE  0000002       /* usual cooked tty mode (shell) */
 #define IO_WAIT   0000004       /* next_j() waiting keyboard input */
-#define IO_NOWAIT 0000010       /* next_j() cycling not waiting input */
+#define IO_NOWAIT 0000010       /* next_j() cycling not waiting keyboard input */
 /*#define IO_TTYSANE 000040		/* do not save old tty state which probably broken */
-#define IO_SAVE   0000100
+#define IO_SAVE   0000100		/* save cooked tty mode stage */
 
-#define VT_ON    IO_VIDEO
+#define VT_ON    IO_VIDEO		/* aliases for readability */
 #define VT_OFF   IO_TTYPE
 
-extern void next_j(void);
+extern void next_j(void);		/* undocumented entry to asinc jobs */
 /*
  * hardware and logical data for cursor addressing
  */
@@ -385,7 +387,7 @@ typedef struct {
 /*	char   *sc_ac;     w_sgr() arg - ANSI color */
 } SCRN;
 
-
+extern int		sgrmode; /* runtime attributes setup mode */
 
 	/*
 	 * library functions
@@ -393,28 +395,31 @@ typedef struct {
 /* lin1xx - terminal and operating system support */
   int     io_set(int);
   int     io_get(int);
+
  void     vsig_on(void);
  void     vsig_off(void);
- void     vsignal(int);
-  int	  ttyinp(void);
+ void     vsignal(int); /*dispatch for both above, may be redeclared*/
+
+ int	  ttyinp(void); /*lowest (system) routine for keyboard read */
+
  void     w_chr(char);
  void     w_raw(const char *);
  void     w_str(const char *);
  void     w_strn(const char *, int);
   int     w_putc(int);
- void     k_pad(int);     /* см. lin215.c */
+ void     k_pad(int);     /* refer to lin215.c */
 
 
 /* lin2xx - phisical level of terminal control */
   void    at_set(int p);
   int     at_get(void);
-  kbcod   r_cod(kbcod cod);
-  void    unr_c(kbcod cod);
+  kbcod   r_cod(kbcod cod); /* return a parsed LINLIB logical key*/
+  void    unr_c(kbcod cod); /* unread back for next r_cod() */
 extern  kbcod   last_cod;
-  kbcod   r_key(void);
+  kbcod   r_key(void);		/*get phisical key code called by r_cod() */
   void    hw_set(void);
   int     do_kbl(void);
-  void    visini(void);
+   int    visini(void);
   void    jkb_re(void);
 
 /* lin3xx - logical level of terminal control */
@@ -427,7 +432,11 @@ extern  kbcod   last_cod;
   void    cp_sav(void);
   void    cp_set(int, int, int), cp_abset(int, int, int), cp_cret();
   void    cp_zero(void);
-  void    er_eol(int), er_eop(int), er_pag(), er_scr(int, int, int);
+  void    er_eol(int);
+  void    er_eop(int);
+  void    er_pag(void);
+  void    er_scr(int, int, int);
+
   kbcod   r_line(LINE *, int *);
   kbcod   r_page(LINE *, LINE**, int *);
   void    w_line(LINE */*, int **/);
@@ -489,18 +498,21 @@ extern  const char   *vexdir; /* visi/linlib extra files directory */
 extern char      *vhfile; /* optional vh/hw_set() settings */
 
 typedef struct {
-	const char *argv0;
-    int edshow;
-    int edinff;
-    int edinsm;
-    int allcod;
-    int mb_cur_max;
-#if 0
+	char *argv0; /* for diagnostic messages */
+	pid_t sid;
+	pid_t pgrp;
+    int edshow; /*editor mode show on display*/
+    int edinff; /*editor state show mode*/
+    int edinsm; /*editor mode: insert or overwrite*/
+    int allcod; /*pass codes outside of ASCII encoding*/
+    int mb_cur_max; /* used as multibyte encoding indicator */
+} LINCTL ;
+
+#if 0 /*obsoleted*/
     /* MSELINE_FUNCTION */
     int fastmenu;
 /*-       vbell/bell */
 #endif
-} LINCTL;
 
 extern LINCTL linctl;
 

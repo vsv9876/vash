@@ -1,0 +1,10 @@
+https://www.google.com/search?q=SIGWINCH+%D1%80%D0%B0%D0%B7%D0%BC%D0%B5%D1%80+C&sca_esv=fe3657631fc423fd&biw=1478&bih=811&sxsrf=AKL5yDibx3USKOi8hbTUelzcxXIlB-rsFg%3A1797111323787&ei=G74da6_OL-2di-gPgOnZmAY&uact=5&oq=SIGWINCH+%D1%80%D0%B0%D0%B7%D0%BC%D0%B5%D1%80+C&gs_lp=Egxnd3Mtd2l6LXNlcnAiF1NJR1dJTkNIINGA0LDQt9C80LXRgCBDMgUQIRigATIFECEYoAEyBRAhGKABSNhFUKgHWI8zcAF4AJABAJgBqwKgAdIDqgEFMC4xLjG4AQPIAQD4AQGYAgOgAu8DwgILEAAYgAQYogQYsAPCAggQABjvBRiwA8ICCBAAGIAEGKIEwgIFEAAY7wWYAwCIBgGQBgWSBwcxLjEuMC4xoAeyBLIHBzAuMS4wLjG4B90DwgcHMC4xLjEuMcgHD4AIAQ&sclient=gws-wiz-serp
+
+
+• Структура struct winsize (из <sys/ioctl.h>):
+	• ws_row — количество строк (высота в символах).
+	• ws_col — количество столбцов (ширина в символах).
+	• ws_xpixel и ws_ypixel — ширина и высота в пикселях (часто равны 0, если эмулятор терминала их не передает).
+• Флаг sa_flags = 0 в sigaction(): намеренный отказ от SA_RESTART гарантирует, что блокирующий read() немедленно вернет -1 с кодом errno == EINTR в момент изменения окна, позволяя сразу перерисовать интерфейс, не дожидаясь нажатия клавиши.
+• Файловый дескриптор: для ioctl() обычно передают STDOUT_FILENO или STDIN_FILENO. Если вывод перенаправлен в файл (например, ./app > out.txt), STDOUT_FILENO вернет ошибку ENOTTY, поэтому в TUI-приложениях надежнее открывать /dev/tty или проверять STDIN_FILENO / STDERR_FILENO.
+

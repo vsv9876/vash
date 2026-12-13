@@ -47,15 +47,15 @@ static  int ex_flg = 0; /* флаг: пора заканчивать */
 extern  KBL kbl[];
 /* флаг: доп. клавиатура включена */
 extern  int     kpadon;
-extern int		sgrmode;
 
 /*static */struct kblstd {
 	KBL kbl[KBLSIZE];
 	LPA lpaout[LPASIZE];
 	LPA lpainp[LPASIZE];
 	/* int sgrmode ; *//* never saved */
-} vh_std;
+};
 
+static struct kblstd vh_std;
 static struct kblstd vh_before;
 
 static void kbl_std()
@@ -408,21 +408,24 @@ int vmain(void)
 /* $$narg = 1 ;            /* не выдавать подсказку на ввод аргументов */
 #endif
 
+#define VHSET_DEBUG
+
 int main(void)
 {
 	int i;
-#define VHSET_DEBUG
 #ifdef VHSET_DEBUG
-	int ch;
 	char *s;
 	if ((s = getenv("VHSET_DEBUG")) != NULL) {
+		int ch;
 		fprintf(stdout, "--> ready to debug, Please, press <Enter> to continue ");
-		fscanf(stdin, "%lc", &ch);
+		fscanf(stdin, "%c", &ch);
 	}
 #endif
-    if ((s = getenv("VHSET_LIB")) != (char *)0) vexdir = s;
+	if ((s = getenv("VHSET_LIB")) != (char*) 0)
+		vexdir = s;
 
-    visini();
+    if (!visini())
+    	return(1);
 
     /* specific for this utility -
      * save statically compiled constants before do_kbl()

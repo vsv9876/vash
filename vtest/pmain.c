@@ -38,7 +38,10 @@ int main()
 		linctl.mb_cur_max = MB_CUR_MAX;
 	}
 	printf("VTEST>"); fflush(stdout); fscanf(stdin, "%c", &ch);
-    visini();
+
+    if (! visini())
+    	return(1);
+
     hw_set();
 
 /*	signal( SIGINT, SIG_IGN );

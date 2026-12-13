@@ -556,8 +556,10 @@ tty_cmd_:
 /*				blk_on();*/
 			}
 /*			io_set(VT_ON);*/
+#if VASH_JC
 			blk_on();
 			blk_sigchld(0);
+#endif
 
 			/*Tpgrp(v.pid, "VASH", "dialog");*/ /* may be in reapw() */
 			vj_notify(j);
@@ -623,13 +625,17 @@ tty_cmd_:
 				vj[j].notify = 0;
 			if (vj[j].done)
 				vj_clr(j);
-
+#if VASH_JC
 			setpgid(v.pid, v.pid);
+#endif
 			fflush(stdout);
+#if VASH_JC
 			Tpgrp(v.pid, "VASH", "vshcmd before trapstop()");
+#endif
 			io_set(VT_ON);
-
+#if VASH_WINCH
 			sigwinch(0);
+#endif
 			fflush(stdout);
 			/* sync off_screen and on_screen writing position */
 			cp_zero();

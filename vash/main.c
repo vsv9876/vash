@@ -216,7 +216,9 @@ static void on_onintr()
 #endif
 }
 #endif
-#if 0
+
+
+#if VASH_JC
 static void Signal(sig, hdlr)
 int sig;
 void *hdlr;
@@ -235,13 +237,15 @@ void *hdlr;
 #endif
 
 /*disabling any linlib signal processing*/
+#if 0
 void vsignal(ontty)
 int ontty;
 {
 	fflush(stdout);
 }
+#endif
 
-#if 0 /*vsignal()*/
+#if VASH_JC /*vsignal()*/
 /*
  * in linlib exists standard handler-dispatcher with the same name
  * there is a replacement for it, adding mode ontty=2
@@ -251,7 +255,7 @@ void vsignal(ontty)
 int ontty;
 {
 	int debug = 0;
-#if VASH_SIG_POSIX
+#if VISI_SIG_POSIX
 	sigset_t sblock, snorm;
 	sigemptyset(&sblock);
 	sigaddset(&sblock, SIGTERM);
@@ -428,7 +432,7 @@ static void vash_ini()
 	v.pid = getpid();
 	v.pgrp = getpgrp();
 	v.sid = getsid(v.pid);
-#if 0
+#if 1
 	if (v.sid == v.pid)
 		printf("session leader;\n");
 	if (v.pgrp == v.pid)
@@ -534,35 +538,32 @@ char **argv;
 			/*"+spwc HS J l8 b1"*/
 			"+spwT l8 b1"
 		;
-	/*char *envsup;   /* environment VASH= options */
 	char *envopts;
 	int c;
 	char *s;
 	int cmode;
 	char *args;
-
 #define VASH_DEBUG
 #ifdef VASH_DEBUG
 	int ch;
 	/*char *s;*/
+
 	if ((s = getenv("VASH_DEBUG")) != NULL) {
 		fprintf(stdout, "--> [%d] ready to debug, Please, press <Enter> to continue ", getpid());
 		fscanf(stdin, "%lc", &ch);
 	}
 #endif
-	if (!setlocale(LC_CTYPE, "")) {
-		fprintf(stderr, "Can't set the specified locale! "
-			"Check LANG, LC_CTYPE, LC_ALL.\n");
-		return 1;
-	} else {
-		linctl.mb_cur_max = MB_CUR_MAX;
-	}
-
-	envopts = NULL;
 
 	vash_ini();
 
-	v.argv0 = linctl.argv0 = *argv;
+	/* if enabled DEBUG was started there in visini() */
+	if (! visini())
+		return(1); /*setlocale, set linctl.* */
+	hw_set();
+
+	envopts = NULL;
+
+	v.argv0 = /*linctl.argv0 =*/ *argv;
 
 	/* setup extra directory for all working files library, vashrc will be found in that place */
 	if ((s = getenv("VASH_PATH")) != (char *)0)
@@ -571,8 +572,6 @@ char **argv;
 #ifdef  VTTY
 	vtty();
 #endif
-	visini();
-	hw_set();
 
 	parsopt(stdopts);
 	/*
@@ -658,7 +657,7 @@ args_done:
 		io_set(IO_SAVE | VT_OFF);
 		io_set(VT_ON);
 
-		cfill(argc, argv); /* tail of agruments is fill command replaced one from vashrc */
+		cfill(argc, argv); /* tail of arguments is fill command replaced one from vashrc */
 		/*signal(SIGINT, onintr);*/
 
 #ifdef DEBUG
@@ -672,19 +671,23 @@ args_done:
 			y0_top = clm._y0;/* - 1;*/
 			scrlnl();
 			/*y0_top = clm._y0;*/
-
+#if 0
 			on_sigwinch();
-
+#endif
 			cp_cret();
+#if 0
 			on_onchld();
+#endif
 
+#if VASH_JC
 			blk_on();
-
+#endif
 			u_menu(clm._vf);
 
 			onexit(0);
 
 			io_set(VT_OFF);
+
 			/*vsignal(0);*/
 
 			exit(0);

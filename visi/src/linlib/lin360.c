@@ -53,7 +53,7 @@
  *      никто не пользовался.
  */
 
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 #define NAVI_TRACE
 #endif
 

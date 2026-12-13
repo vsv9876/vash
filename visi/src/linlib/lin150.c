@@ -25,11 +25,14 @@
  *
  */
 
+#include <unistd.h>
 #include <stdio.h>
 #include "line.h"
 #include "line0.h"
 
-#ifdef VISI_DEBUG
+#include <signal.h>
+
+#if VISI_DEBUG
 #include <stdlib.h>
 #include <time.h>
 #endif /*VISI_DEBUG*/
@@ -92,7 +95,7 @@ extern  int osgflg;             /* ФЛАГИ ДРАЙВЕРА (old.sg_flags) */
 int w_putc(c)
 int c;
 {
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	int nanosec = 0;
 	struct timespec req = { 0 };
 	struct timespec rem = { 0 };
@@ -105,7 +108,7 @@ int c;
 #endif /*VISI_DEBUG*/
 
 	fputc(c, vttout);
-#ifdef VISI_DEBUG
+#if VISI_DEBUG
 	if (sleepenv != NULL) {
 		fflush(vttout);
 		if (strcmp(sleepenv, "") != 0)
@@ -224,6 +227,8 @@ char c;
 	oc &= 0xFF;
 
 	/* if byte is a part of UTF-8, advance cursor position only on 1st one */
+	if (linctl.mb_cur_max < 1 || linctl.mb_cur_max > 6)
+		raise(SIGABRT);
 	if (linctl.mb_cur_max == 1) {
 		/* single-byte encoding is active */
 		scrn.sc_co += 1;

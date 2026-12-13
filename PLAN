@@ -1,10 +1,11 @@
-- linlib: global mode, flags and constants
+* total rewite:
+  - signal processing
+  - sigwinch processing
+  - job control and no job control support  
 
 - complete an full utf8 support on '_sh #k' key processing
 
 - complete support for 8-bit locales (cause a completion bugs)
-
-* job control and no job control support  
 
 - complete code cleanup of wsobj_t (4k string)
 

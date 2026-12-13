@@ -195,6 +195,8 @@ KBL kbl[KBLSIZE] = {
 { 0 },
 };
 
+int		sgrmode = 1; /* initial monochrome, not a dumb :) */
+
 /*
  * TODO: line0.h
  *
@@ -229,4 +231,3 @@ LPA lpainp[LPASIZE] = {
 	{       '!',    A_MD,       "30;103" },             /* SEL(ATT)  7*/
 };
 
-int		sgrmode = 1; /* initial monochrome, not a dumb :) */

@@ -2,6 +2,7 @@
 SHELL = /bin/sh
 
 clean:
-	-cd pgrp; rm pgrp
+	-cd pgrp; rm pgrp exe
 	-cd unicode; rm fmt hello mbcnt
+	-cd read; rm esc alt-esc esc-utf8
 

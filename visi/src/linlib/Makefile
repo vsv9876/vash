@@ -46,6 +46,7 @@ HDRS	      =
 
 OBJS          = lin100.o \
 		lin110.o \
+		lin120.o \
 		lin132.o \
 		lin140.o \
 		lin141.o \
@@ -58,7 +59,6 @@ OBJS          = lin100.o \
 		lin220.o \
 		lin240.o \
 		lin245.o \
-		lin301.o \
 		lin310.o \
 		lin320.o \
 		lin330.o \
@@ -68,6 +68,7 @@ OBJS          = lin100.o \
 
 SRCS          = lin100.c \
 		lin110.c \
+		lin120.c \
 		lin132.c \
 		lin140.c \
 		lin141.c \
@@ -80,7 +81,6 @@ SRCS          = lin100.c \
 		lin220.c \
 		lin240.c \
 		lin245.c \
-		lin301.c \
 		lin310.c \
 		lin320.c \
 		lin330.c \

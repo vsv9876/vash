@@ -6,8 +6,7 @@
  * see files COPYING and LICENSE
  */
 
-#define VASH_JOBS_HACK 1
-#define VASH_SIG_POSIX 1
+#define VASH_JC	0
 
 #include "sys/types.h"
 #include "line.h"
@@ -286,7 +285,7 @@ int vshcmd(char *, char *);
  void  on_onchld(void);    /*set handler*/
  void  Signal(int, void *);
 
- void  sigwinch(int sig);
+ void  sigwinch(int sig); /**/
 		
   int  reapw(int jn);
 		

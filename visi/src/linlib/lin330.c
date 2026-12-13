@@ -232,6 +232,7 @@ ret_vshift:
 	/*return (Nshift);*/
 }
 
+#if 0 /*unused TODO delete*/
 /* absorb wcsobj paramters */
 int wcsobj_sup(wcsobj, wcs)
 wcsobj_t *wcsobj;
@@ -248,6 +249,7 @@ wchar_t *wcs;
 	}
 	return size;
 }
+#endif
 
 /*
  * write on screen visible part of string object

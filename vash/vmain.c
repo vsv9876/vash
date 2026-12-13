@@ -479,7 +479,7 @@ register LINE *mainl;
 
 	clm._itm = 0;
 
-	/* main loop of visual assistance */
+	/* main menu loop */
 	for ( ;; ) {
 
 		do_vcmd = 1;

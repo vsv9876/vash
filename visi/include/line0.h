@@ -58,8 +58,6 @@ typedef struct {
 } LPA;
 #define LPASIZE 8
 
-extern int		sgrmode; /* runtime attributes setup mode */
-
 /*
  * list of termcap capabilities (retrieved from /etc/termcap
  * most common based on restricted of DEC vt100

@@ -183,6 +183,7 @@ register char *u8buf;
 }
 
 #define W_LINE (int *)(-1)
+
 void w_line(line)
 register LINE *line;
 {
@@ -199,7 +200,6 @@ register LINE    *line;
 	 int     *posp; /* position of editing */
 {
 
-	extern void unr_c();
 	kbcod   cod;
 	int/*short*/   wattr;
 	int     cvt_ret;        /* exit code from sscanf: OK if = 0 */
@@ -284,7 +284,7 @@ out_string:
  		u8size = u8snwcs(wcsptr, u8optr->u8s, /*size*/u8o_size(u8optr));
 	} else if( !fmtlock) { /* if no format lock raised */
 		if(line->cvtf) { /* function raised */
-			(*(line->cvtf))(line, cod, "w", u8buf);
+			line->cvtf(line, cod, "w", u8buf);
 			u8size = u8swcs(wcsptr, u8buf);
 		}
 		else if(line->cvts) { /* fprintf style */
