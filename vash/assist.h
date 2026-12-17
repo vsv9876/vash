@@ -153,7 +153,6 @@ extern char   cwdpath[];
 
 extern int     itmbsz_ex; /*exported from vfread()*/
 extern int     /*maxli, maxco,*/ y0_top;
-extern LFRAME  lfmain;
 
 /*extern int visini();*/
   int  cmdset (const char *);
@@ -284,8 +283,6 @@ int vshcmd(char *, char *);
 
  void  on_onchld(void);    /*set handler*/
  void  Signal(int, void *);
-
- void  sigwinch(int sig); /**/
 		
   int  reapw(int jn);
 		

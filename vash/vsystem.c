@@ -361,7 +361,14 @@ int jn;
 	pid = vj[jn].pid;
 	si.si_pid = si.si_signo = si.si_status = si.si_code = 0;
 	ret = vj[jn].done = 0;
-	if ((ok = waitid(P_PID, pid, &si, WEXITED|WUNTRACED|WSTOPPED/*|WCONTINUED*/)) < 0) {
+	ok = waitid(P_PID, pid, &si, WEXITED|WUNTRACED|WSTOPPED/*|WCONTINUED*/);
+#if VASH_JC
+	Tpgrp(v.pid, "reapw(),Tpgrp()", "reapw Tpgrp waitid()");
+
+	blk_sigchld(0);
+#endif
+	winch_size();
+	if (ok < 0) {
 		if (errno != ECHILD) {
 			perror("vash: reapw waitid()");
 /*			Tpgrp(v.pid, "reapw(),Tpgrp()", "reapw Tpgrp waitid()");*/
@@ -387,11 +394,12 @@ int jn;
 		}
 /*		Tpgrp(v.pid, "reapw() return", "reapw return");*/
 	}
-#if VASH_JC
+#if 0     && VASH_JC
 	Tpgrp(v.pid, "reapw(),Tpgrp()", "reapw Tpgrp waitid()");
 
 	blk_sigchld(0);
 #endif
+
 	return (ret);
 }
 

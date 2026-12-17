@@ -7,9 +7,9 @@ CFLAGS_ASH  = -DJCLsuspend -DSVR4 -DMGROUPS -DLUNIX -DSTRVERSCMP
 #TERMLIB     = -lncurses
 TERMLIB     = -ltinfo
 
-#CC          = gcc $(DEBUG) -fno-builtin --pedantic -Wwrite-strings \
+#CC          = gcc $(DEBUG) -std=gnu89 -fno-builtin --pedantic -Wwrite-strings \
 #
-CC          = gcc $(DEBUG) -std=gnu89 -Wwrite-strings \
+CC          = gcc $(DEBUG) -std=gnu99 -Wwrite-strings \
 			-Wno-comments -Wno-old-style-definition \
 			-Wimplicit-function-declaration
 LINKER      = gcc $(DEBUG) 

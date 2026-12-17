@@ -36,7 +36,7 @@ scrlarea()
 	int i, n, cltop;
 	if (doscrl == 1) {
 		doscrl = 0; /* prevent unwanted scrolling */
-		n = lframe->maxli;
+		n = lfptr->maxli;
 		/* same as in shstart() */
 		if (clm._y0 > y0_top)
 			cltop = y0_top - 1;
@@ -77,7 +77,7 @@ int on;
 	nxtjflag = on;
 #ifdef RETRO
 	if ( !on && vflag.clockf) {
-		cp_set(1, lframe->maxco - 8, TXT);
+		cp_set(1, lfptr->maxco - 8, TXT);
 		fprintf(vttout, "%8.8s", "");
 	}
 #endif
@@ -288,7 +288,7 @@ scrlnl()
 	if (vflag.scrolf) {
 		/*at_set(CMD); */er_eop(CMD);
 /*		io_set(IO_TTYPE);*/
-		for (i = clm._y0; i < lframe->maxli; i++) {
+		for (i = clm._y0; i < lfptr->maxli; i++) {
 			putc('\r', stdout);
 			putc('\n', stdout);
 		}
@@ -330,9 +330,9 @@ itmshow()
 		lxx = clm._xx;
 		lyy = clm._yy;
 		litmmax = clm._itmmax;
-		showscale = ((clm._itmmax/lyy) / (lframe->maxco - 24)) + 1 ; /*TODO WTF is 24 there */
+		showscale = ((clm._itmmax/lyy) / (lfptr->maxco - 24)) + 1 ; /*TODO WTF is 24 there */
 
-		cp_set(lframe->maxli - 2, showco, TXT);
+		cp_set(lfptr->maxli - 2, showco, TXT);
 #ifdef DEBUG_NAV
 		sprintf(itmnav, /*"%dK:*/"%d:%d ", /*clm._itmbsz/1024, */clm._itmmax, showscale);
 #endif
@@ -515,7 +515,7 @@ int   size;     /* размер поля для ввода */
 
 	line.size = size;
 	line.colu = strlen(pmtstr) + 1; /*3;*/
-	line.line = lframe->maxli - 1;
+	line.line = lfptr->maxli - 1;
 	line.attr = LVAR|INP|PMT;
 	line.cvts = (char *)0;
 	line.cvtf = (void *)0;
@@ -548,7 +548,7 @@ const char *hlpmsg;	/* help message after string */
 
 	pmtline.size = size;
 	pmtline.colu = scrn.sc_co /*+ strlen(pmtstr)*/ + 1;/*4;*/
-	pmtline.line = lframe->maxli - 1;
+	pmtline.line = lfptr->maxli - 1;
 	pmtline.attr = LVAR|INP/*|PMT*/;
 	/*NOSTRICT*/
 	pmtline.cvts = (char *)0;

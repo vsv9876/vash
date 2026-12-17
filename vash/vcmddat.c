@@ -81,9 +81,9 @@ int yes;
 	int i, base, ofs;
     if (yes) {
 		/*ofs = 8;*/
-		ofs = lframe->maxco/10;
+		ofs = lfptr->maxco/10;
 		if (ofs > 8) ofs = 8;  /* no expanded look, last key label followed with clear_to_end_of_line */
-		if ((ofs * 10) > lframe->maxco) ofs -= 1;
+		if ((ofs * 10) > lfptr->maxco) ofs -= 1;
 		base = 0;
 
 		for (i = 0, k = keyonp;
@@ -102,7 +102,7 @@ int yes;
 		}
 		/*er_eol(HDR);*//* does not work for monochrome attributes*/
 		/*er_eop(HDR);*//*does not also*/
-		for (i=base; i < lframe->maxco; i++) {
+		for (i=base; i < lfptr->maxco; i++) {
 			w_chr(' ');
 		}
     }

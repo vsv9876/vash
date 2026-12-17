@@ -127,7 +127,7 @@ char *fill;
 	char newCfill[U8_STRBUF];
 	int maxlen;
 
-	maxlen = (MAXLICO > lframe->maxco ? lframe->maxco : MAXLICO) - 1;
+	maxlen = (MAXLICO > lfptr->maxco ? lfptr->maxco : MAXLICO) - 1;
 	/* если строка fill пустая, редактировать Cfill, иначе просто скопировать fill */
 	if (fill != (char *)0 && fill[0] != '\0') {
 		strcpy(Cfill, fill);
@@ -137,7 +137,7 @@ char *fill;
 		strncpy(newCfill, Cfill, maxlen);
 
 	sprintf(prompts, "-- ");
-	cod = pmtrstr(prompts, newCfill, lframe->maxco - strlen(prompts) - 2);
+	cod = pmtrstr(prompts, newCfill, lfptr->maxco - strlen(prompts) - 2);
 	switch(cod) {
 	case KB_CA:
 	case KB_EX:
@@ -163,11 +163,11 @@ const char *fill;
 	char prompts[10];
 	int maxlen;
 
-	maxlen = (MAXLICO > lframe->maxco ? lframe->maxco : MAXLICO) - 1;
+	maxlen = (MAXLICO > lfptr->maxco ? lfptr->maxco : MAXLICO) - 1;
 
 	sprintf(prompts, "-- ");
 	cod = pmtrobj(prompts, (u8sobj_t *)Cfill_s,
-			lframe->maxco - strlen(prompts) - 2);
+			lfptr->maxco - strlen(prompts) - 2);
 	switch(cod) {
 	case KB_CA:
 	case KB_EX:
@@ -526,7 +526,11 @@ register LINE *mainl;
 					cod = 0;	/* flag to skip vcmd() below */
 					itm_on = 0; /* flag to terminate the chain of the dialog */
 					/*NO BREAK*/
-				case KB_KI: case KB_RE: case ' ': case KB_SP:
+				case KB_KI:
+				case KB_WINCH:
+				case KB_RE:
+				case ' ':
+				case KB_SP:
 				default:        /* TODO a flag for termination variants */
 					break;
 				}
@@ -545,6 +549,9 @@ register LINE *mainl;
 		}
 
 		switch (cod) {
+		case KB_WINCH:
+			winch_size();
+			/*NO BREAK*/
 		case KB_RE:
 			/*er_pag();*/
 			refresh = 1;

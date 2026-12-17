@@ -35,9 +35,9 @@ kbcod cod;
 	char *s = calloc(sizeof(char), U8_STRBUF);
 
 	var = (int *)line->varl;
-	if (*var < 2 || *var > (lframe->maxli - 4)) {
+	if (*var < 2 || *var > (lfptr->maxli - 4)) {
 		/*w_emsg("Please, select between 2 and 20");*/
-		sprintf(s, "Please, select between 2 and %-d ", (int)(lframe->maxli - 4));
+		sprintf(s, "Please, select between 2 and %-d ", (int)(lfptr->maxli - 4));
 		w_emsg(s);
 		return(FALSE);
 	}

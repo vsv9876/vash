@@ -346,21 +346,19 @@ int ontty;
 #endif
 
 
-LFRAME lfmain = { 0 };
-
 /*ARGSUSED*/
-void sigwinch(signo)
-int signo;
+static void winsize_()
 {
-	if (0 != gtty_sz()) {
+	if (gtty_sz() < 0) {
+		perror("gtty_sz"); /*error detected*/
 		return;
 	}
 	if (clm._yy_max == 0)
 		clm._yy_max = hwframe.maxli;
 	if (clm._yy_max < 2)
 		clm._yy_max = 2;
-	if (clm._yy_max > (lframe->maxli - 4))
-		clm._yy_max = lframe->maxli - 4;
+	if (clm._yy_max > (lfptr->maxli - 4))
+		clm._yy_max = lfptr->maxli - 4;
 	lfmain.maxli  =  24; /* it is restriction for classic VDT hardware */
 	/*lfmain.maxli  = hwframe.maxli;*/ /*TODO: separate frames... */
 	lfmain.baseli = hwframe.maxli - lfmain.maxli;
@@ -370,15 +368,13 @@ int signo;
 	}
 	lfmain.maxco  = hwframe.maxco;
 
-	lframe = &lfmain;
-
-/*	rescan(NULL);*/
-
-	if (signo)
-		jkb_re();
+	lfptr = &lfmain;
 
 }
 
+ void (*winch_size)() = winsize_;
+
+#if 0
 static void on_sigwinch()
 {
 #if VISI_SIG_POSIX
@@ -392,9 +388,10 @@ static void on_sigwinch()
 	sigaction(SIGWINCH, &sa, &osa);
 #else
 	/*fsig = */
-	signal(SIGWINCH, sigwinch);
+	signal(SIGWINCH, winch_size);
 #endif
 }
+#endif
 
 static  LINE tmplate =
 /*NOSTRICT*/
@@ -526,7 +523,7 @@ char *s;
 /*	if (clm._yy_max == 0)
 		clm._yy_max = lfmain.maxli - 4;
 /*	lfmain.maxli  =  24; /* it is restriction for classic VDT hardware */
-	sigwinch(0);
+	/*winresize(); /*sigwinch(0);*/
 }
 
 int main(argc, argv)
@@ -560,6 +557,9 @@ char **argv;
 	if (! visini())
 		return(1); /*setlocale, set linctl.* */
 	hw_set();
+
+	/*winch_size = winsize_;*/
+	winch_size(); /*sigwinch(0); /* get parameters of screen and clm */
 
 	envopts = NULL;
 
@@ -635,7 +635,7 @@ args_done:
 	/*clm._itmbsz = ITMBUF;
 	clm._yy_max = 10;*/
 
-	sigwinch(0); /* get initial sizes of screen */
+	sigw_set();
 
 #ifdef DEBUG
 	printf("   Cfill=\"%s\" vashrc=\"%s\"\r\n", Cfill, vashrc);

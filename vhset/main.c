@@ -316,34 +316,6 @@ int saveon(void)
 
 static  char    helpf[] = "vhsetm.lb";
 
-LFRAME lfmain = { 0 };
-
-/*ARGSUSED*/
-void sigwinch(signo)
-int signo;
-{
-	if (0 != gtty_sz()) {
-		return;
-	}
-
-	/* this is restriction for lfmain to use classic 24 lines */
-	lfmain.maxli  =  24;
-	/*lfmain.maxli  =  hwframe.maxli; TODO complete hacking a limit 24 lines*/
-	lfmain.baseli = hwframe.maxli - lfmain.maxli;
-	if (lfmain.baseli < 0) {
-		lfmain.maxli = hwframe.maxli;
-		lfmain.baseli = 0;
-	}
-	lfmain.maxco  = hwframe.maxco;
-
-	lframe = &lfmain;
-
-	if (signo)
-		jkb_re();
-}
-
-
-
 /*------------*/
 /* VIDEO MAIN */
 /*------------*/
@@ -356,9 +328,7 @@ int vmain(void)
 	cline = mainp;  /* current line is main menu pagxnse */
 
 	er_pag();
-	sigwinch(0);
 	w_page(mainp);
-	signal(SIGWINCH, sigwinch);
 
 	if( vhname[0] == 0 )
 		w_emsg("setup file directory unknown, see manual");
@@ -428,17 +398,21 @@ int main(void)
     	return(1);
 
     /* specific for this utility -
-     * save statically compiled constants before do_kbl()
+     * save pre-compiled constants before do_kbl()
      * because hw_set() will overwrite them */
     /*kbl_std();*/
     kbl_save(&vh_std);
 
     hw_set();
 
+    sigw_set();
+
     /* save tuned settings before editing them */
     kbl_save(&vh_before);
 
-	lfmain.maxli  =  24;
+    /*winresize();*/
+
+    lfmain.maxli  =  24;
 	/* lfmain.baseli = -24; */
 	lfmain.baseli = hwframe.maxli - lfmain.maxli;
 	/*lfmain.baseco = 0;*/
@@ -448,10 +422,10 @@ int main(void)
 		lfmain.baseli = 0;
 	}
 	lfmain.maxco  = hwframe.maxco;
-	lframe = &lfmain;
+	lfptr = &lfmain;
 
 	/* keep content of a terminal emulator's screen which area is bigger then standard 24x80 */
-	for (i = 1; i < lframe->maxli; i++) {
+	for (i = 1; i < lfptr->maxli; i++) {
 		putc('\n', stdout);
 	}
 

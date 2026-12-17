@@ -245,7 +245,7 @@ fnd_ad (lni, page)
 	register LINE *lnj;
 	int     nxt_line ;
 
-	if((nxt_line = (int)lni->line ) < lframe->maxli ) { /* forward if possible */
+	if((nxt_line = (int)lni->line ) < lfptr->maxli ) { /* forward if possible */
 		for(lnj=lni; lnj->size!=0; lnj++) {
 			if((lnj->line <= lni->line))
 				continue;
@@ -468,6 +468,13 @@ int    *posp;               /* cursor position during edit process */
 		if ( (lni->flag & SUSNL) == FALSE )
 			lni = fnd_nxt(lni, page) ;
 		break ;
+	case KB_WINCH:
+		winch_size();
+		/*er_pag();
+		w_page(page);
+		w_msg(HDR, "r_page() -> winresize()");
+		break;*/
+		/*NO BREAK*/
 	case KB_RE :		/*TODO more sofisticated solution*/
 		er_pag();
 		w_page(page);

@@ -131,7 +131,7 @@ hlp_clr() {
 	if (hlp_onscreen) {
 		hlp_onscreen = 0;
 		cur_co = 0;
-		for (cur_li = clm._y0; cur_li <= lframe->maxli; cur_li++) {
+		for (cur_li = clm._y0; cur_li <= lfptr->maxli; cur_li++) {
 			cp_set(cur_li, cur_co, TXT);
 			er_eol(TXT);
 		}
@@ -165,7 +165,7 @@ int hlp_compl()
 	int maxwidth = 0; /* максимальная ширина в колонке */
 
 	int li_start = clm._y0;
-	int li_end =  lframe->maxli - 3;
+	int li_end =  lfptr->maxli - 3;
 
 	sl_size = sgglist->sl_size;
 	sl_n = sgglist->sl_last;
@@ -204,7 +204,7 @@ int hlp_compl()
 		ssize = /*wcslen*/vsize(s); /* visible size is differ */
 		if (maxwidth < ssize)
 			maxwidth = ssize;
-		if (cur_co + maxwidth /*+ START_CO*/ >= lframe->maxco) {
+		if (cur_co + maxwidth /*+ START_CO*/ >= lfptr->maxco) {
 			maxover = 1;
 			/*break;*/
 		}
@@ -263,7 +263,7 @@ int hlp_compl_notused()
 	slist = sgglist->sl_last;
 
 	/* show stars on 1st columns for debug TODO cleanup*/
-	for (cur_li = lframe->maxli - 3; cur_li >= clm._y0; cur_li--) {
+	for (cur_li = lfptr->maxli - 3; cur_li >= clm._y0; cur_li--) {
 		cp_set(cur_li, cur_co, TXT); w_chr('-'); er_eol(TXT);
 	}
 	cur_li = clm._y0;
@@ -273,13 +273,13 @@ int hlp_compl_notused()
 	w_str(tmps);
 
 	/* cur_co += strlen(tmps) + 1;*/
-	for (n = slistn; n > 0 && slist != NULL && cur_li < lframe->maxli - 2 ; n--) {
+	for (n = slistn; n > 0 && slist != NULL && cur_li < lfptr->maxli - 2 ; n--) {
 		s = sl_sstr(slist);
 		ssize = wcslen(s); /*размер на экране отличается*/
 		cp_set(cur_li, cur_co, TXT);
 		w_wcstr(s);
 		cur_co += ssize + 2;
-		if (cur_co + ssize > lframe->maxco - 2) {
+		if (cur_co + ssize > lfptr->maxco - 2) {
 			/*next line, begin column*/
 			cur_co = 2; cur_li++;
 		}

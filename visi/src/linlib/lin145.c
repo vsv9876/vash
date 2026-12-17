@@ -60,13 +60,13 @@ visini() {
 
     if (linctl.argv0 == NULL)
     	linctl.argv0 = "linlib";
-
+#if VASH_JC
 	if (linctl.sid == 0)
 		linctl.sid = getsid( 0 /*getpid()*/);
 
 	if (linctl.pgrp == 0)
 		linctl.pgrp = tcgetpgrp(vtti);
-
+#endif
 	linctl.edshow =
 			linctl.edinff =
 					linctl.edinsm =

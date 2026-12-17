@@ -11,7 +11,9 @@
  * 
  */
 
-
+#include <unistd.h>
+#include <stddef.h>
+#include <sys/types.h>
 #include "line.h"
 
 LINCTL linctl = { 0 }; /*defined in runtime by visini()*/

@@ -88,30 +88,6 @@ static void sout2()
 	cp_fet();
 }
 
-LFRAME lfmain = { 0 };
-
-/*ARGSUSED*/
-void sigwinch(signo)
-int signo;
-{
-	if (0 != gtty_sz()) {
-		return;
-	}
-	/* this is restriction for main frame to use classic 24 lines */
-	lfmain.maxli  =  24;
-	lfmain.baseli = hwframe.maxli - lfmain.maxli;
-	if (lfmain.baseli < 0) {
-		lfmain.maxli = hwframe.maxli;
-		lfmain.baseli = 0;
-	}
-	lfmain.maxco  = hwframe.maxco;
-
-	lframe = &lfmain;
-
-	if (signo)
-		jkb_re();
-}
-
 #include "pmainv.i"
 
 void vmain()
@@ -125,10 +101,10 @@ void vmain()
 
 	cline = linem;
 
-	sigwinch(0);
+	winch_size();
+
 	er_pag();
 	w_page(linem);
-	signal(SIGWINCH, sigwinch);
 
 	for( ;; ) {
 		cod = r_page(linem, &cline, 0);

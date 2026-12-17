@@ -20,7 +20,7 @@
 struct cmd_in {
   const wchar_t  *cmdin;
 		int     (*proc)();
-  const bool      ttymode;
+  const short     ttymode;
 };
 
 struct cmd_in cmdv[] = {

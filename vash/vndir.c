@@ -769,7 +769,7 @@ cwdshow()
 		/*showli = y0_top-1 clm._y0 -1;*/
 		deltco = 0;
 	} else {
-	    showli = lframe->maxli - 1;
+	    showli = lfptr->maxli - 1;
 	    deltco = 1;
 	}
 
@@ -812,7 +812,7 @@ cwdshow()
 		cp_set(showli, 0, HDR);
 		w_str(lbl_tmpstr);
 
-		cwd_room = lframe->maxco - lblen - 2 - deltco;
+		cwd_room = lfptr->maxco - lblen - 2 - deltco;
 
 		x = 0;
 		x += deltco;
@@ -824,7 +824,7 @@ cwdshow()
 		for (x = cwd_x; x <= cwd_room; x++) {
 			w_chr(' ');
 		}
-		cp_set(showli, lframe->maxco - u8vsize(mode_tmpstr) - deltco, HDR);
+		cp_set(showli, lfptr->maxco - u8vsize(mode_tmpstr) - deltco, HDR);
 		w_str(mode_tmpstr);
 	}
 #ifdef DEBUG

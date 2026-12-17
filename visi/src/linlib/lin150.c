@@ -25,17 +25,18 @@
  *
  */
 
-#include <unistd.h>
-#include <stdio.h>
-#include "line.h"
-#include "line0.h"
-
-#include <signal.h>
-
+/*#define _POSIX_C_SOURCE 200809L*/
 #if VISI_DEBUG
 #include <stdlib.h>
 #include <time.h>
 #endif /*VISI_DEBUG*/
+
+#include <unistd.h>
+#include <stdio.h>
+#include <signal.h>
+
+#include "line.h"
+#include "line0.h"
 
 #include <term.h> /* required for tputs; refer to man tputs */
 
@@ -97,8 +98,8 @@ int c;
 {
 #if VISI_DEBUG
 	int nanosec = 0;
-	struct timespec req = { 0 };
-	struct timespec rem = { 0 };
+	struct timespec req /*= { 0 }*/;
+	struct timespec rem /*= { 0 }*/;
 	char *sleepenv;
 
 	if ((sleepenv = getenv("VISI_DEBUG_IOS")) != NULL) {
@@ -240,10 +241,10 @@ char c;
 	}
 	/* prevent write_out(printing) outside of logical frame */
 	if (
-			(scrn.sc_li <= (lframe->baseli + lframe->maxli))
-			&& (scrn.sc_li > lframe->baseli)
-			&& (scrn.sc_co <= (lframe->baseco + lframe->maxco))
-			&& (scrn.sc_co > lframe->baseco)
+			(scrn.sc_li <= (lfptr->baseli + lfptr->maxli))
+			&& (scrn.sc_li > lfptr->baseli)
+			&& (scrn.sc_co <= (lfptr->baseco + lfptr->maxco))
+			&& (scrn.sc_co > lfptr->baseco)
 	   )
 	{
 		w_putc( oc );
@@ -251,6 +252,7 @@ char c;
 		/* putc(oc, stdout); */
 	}
 }
+
 /*---------------------------------------------*/
 /* Перекодировть символ ESC-последовательности */
 /*---------------------------------------------*/
@@ -261,6 +263,8 @@ char c;
  *      последовательность функциональной
  *      клавиши, отпадет необходимость в
  *      этой функции.
+ *      TODO after ~40 years sinse DEMOS2: termios
+ *      VMIN & VTIME solves a problem
  */
 
 int escseq(cod)

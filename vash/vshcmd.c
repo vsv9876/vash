@@ -231,7 +231,7 @@ char *cmdlbl;   /* вывеска для показа вместо команд�
 
 	cmdrun = 0;
 	pmtshsz = strlen(pmtsh) /* + 1*/;
-	cmdsize = lframe->maxco - 1 - pmtshsz; /*TODO size must be defined by command editor buffer*/
+	cmdsize = lfptr->maxco - 1 - pmtshsz; /*TODO size must be defined by command editor buffer*/
 	cmdo_init(); /* once called */
 	justrun = 0;
 	trapwait = 1;  /* флаг: после wait() не ожидать подтверждения пробелом, если OK */
@@ -588,6 +588,7 @@ tty_cmd_:
 				if (vj[j].si.si_status)
 					msgat = ERR;
 				else {
+					winch_size();
 					if (vflag.exittrap == 0) {
 						sprintf(tmpstr, "%s", pmtsh);
 						msgat = CMD|INP;

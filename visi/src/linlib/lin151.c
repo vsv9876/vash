@@ -42,10 +42,10 @@ wchar_t c;
 	 * then save new position of cursor to be expected
  	 */
 	/* TODO: check all conditions below... */
-	if (scrn.sc_li >= lframe->baseli
-	 && scrn.sc_co >= lframe->baseco
-	 && scrn.sc_li < (lframe->baseli + lframe->maxli)
-	 && scrn.sc_co <= (lframe->baseco + lframe->maxco - cwidth)) {
+	if (scrn.sc_li >= lfptr->baseli
+	 && scrn.sc_co >= lfptr->baseco
+	 && scrn.sc_li < (lfptr->baseli + lfptr->maxli)
+	 && scrn.sc_co <= (lfptr->baseco + lfptr->maxco - cwidth)) {
 		cnt = wctomb(s, c);
 		sp = s;
 		while(cnt-- > 0) {

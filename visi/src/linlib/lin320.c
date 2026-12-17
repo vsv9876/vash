@@ -254,15 +254,15 @@ int li, co, at;
 	extern char *tgoto();
 
 	/* convert relative coordinates of logical frame to positive ones */
-	if(li < 0) li = (lframe->maxli + li);
-	if(co < 0) co = (lframe->maxco + co);
+	if(li < 0) li = (lfptr->maxli + li);
+	if(co < 0) co = (lfptr->maxco + co);
 	if (li < 0 || co < 0) return;
 	/* prevent new positioning outside of logical borders */
-	if (li > lframe->maxli || co > lframe->maxco) return;
+	if (li > lfptr->maxli || co > lfptr->maxco) return;
 
 	/* get absolute coordinates on scren */
-	li = lframe->baseli + li;
-	co = lframe->baseco + co;
+	li = lfptr->baseli + li;
+	co = lfptr->baseco + co;
 	if(li < 0) li = (hwframe.maxli + li);
 	if(co < 0) co = (hwframe.maxco + co);
 
@@ -305,7 +305,7 @@ void er_pag()
 	 * меньше ошибок, если комбинировать атрибуты фона и гашение по отдельности, но
 	 * старый код содержит массу применений этой функции - проще сблокировать
 	 */
-	if (hwframe.baseli == lframe->baseli) {
+	if (hwframe.baseli == lfptr->baseli) {
 		w_raw(t_cl);
 	} else {
 		cp_set(0, 0, TXT); /* logical position, TODO check if out of borders */

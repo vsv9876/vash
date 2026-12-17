@@ -437,7 +437,7 @@ kbcod h_menu()
 
 #if 0
 	/* ОСТАВИТЬ КОМАНДУ НА ЭКРАНЕ */
-	for (i = clm._y0 -1; i <= lframe->maxli -1 ; i++) {
+	for (i = clm._y0 -1; i <= lfptr->maxli -1 ; i++) {
 		cp_set(clm._y0, 0, TXT); er_eol(TXT);
 	}
 	/*w_cmd(cmdpp);*/
@@ -627,7 +627,7 @@ rebuild_help_menu:
 /*	clm._vf     = (LINE *)0;		*/
 
 	/*по феншую, отступ на промптер слева и справа*/
-	clm._itmlen = lframe->maxco - ((strlen(pmtsh)) * 2);
+	clm._itmlen = lfptr->maxco - ((strlen(pmtsh)) * 2);
 	clm._ltmpl  = &tmplate;
 
 	clm._yy_max = 10;		/*TODO вынести в начало функции как константу */
@@ -649,7 +649,7 @@ rebuild_help_menu:
 
 	/* раздвинуть свиток до высоты меню команд истории */
 	if (y0_top > clm._y0) {
-		cp_set(y0_top/*clm._y0*/ - 1, lframe->maxco - 1, TXT);
+		cp_set(y0_top/*clm._y0*/ - 1, lfptr->maxco - 1, TXT);
 		/*er_eop(TXT);*/
 		scrlnl();
 		y0_top = clm._y0;
@@ -658,7 +658,7 @@ rebuild_help_menu:
 	}
 
 	/* очистить область свитка, каждый раз при смене содержимого */
-	for (i = y0_top/*clm._y0*/; i <= lframe->maxli -2 ; i++) {
+	for (i = y0_top/*clm._y0*/; i <= lfptr->maxli -2 ; i++) {
 		cp_set(i, 0,TXT);
 		er_eol(TXT);
 	}

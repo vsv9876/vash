@@ -50,6 +50,9 @@ OBJS          = lin100.o \
 		lin132.o \
 		lin140.o \
 		lin141.o \
+		lin142.o \
+		lin143.o \
+		lin144.o \
 		lin145.o \
 		lin150.o \
 		lin151.o \
@@ -72,6 +75,9 @@ SRCS          = lin100.c \
 		lin132.c \
 		lin140.c \
 		lin141.c \
+		lin142.c \
+		lin143.c \
+		lin144.c \
 		lin145.c \
 		lin150.c \
 		lin151.c \

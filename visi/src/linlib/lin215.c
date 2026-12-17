@@ -27,7 +27,7 @@
  */
 
 #include <stdio.h>
-#include <setjmp.h>
+/*#include <setjmp.h>*/
 #include "line.h"
 #include "line0.h"
 
@@ -43,7 +43,7 @@ int     kpadon = 0;     /* ФЛАГ: ПРАВАЯ ДОП. КЛАВИАТУРА �
 /*------------------------------------------*/
 static  kbcod   backcod = 0;
 
-sigjmp_buf jenv;
+/*sigjmp_buf jenv;*/
 
 void unr_c(cod)
 kbcod   cod;
@@ -51,9 +51,11 @@ kbcod   cod;
 	backcod = cod;
 }
 
-void jkb_re() {
+#if 0
+void jkb_re() { /* TODO remove this and relatives */
 	siglongjmp(jenv, 1);
 }
+#endif
 #endif
 
 void k_pad(on)
@@ -85,16 +87,20 @@ kbcod cod;
 	kbcod   bckc;
 
 #ifdef UNREAD_CHAR_RETRO
-	int jmp;
-
-	jmp = sigsetjmp(jenv, 1);
+	/*int jmp;*/
+#if 0
+	/*jmp = sigsetjmp(jenv, 1);*/
 	if (jmp != 0) {
 		fflush(vttout);
 		/*unr_c(KB_RE);*/
 		backcod = KB_RE;
 	}
-
-	if(backcod) { bckc = backcod; backcod = 0; return(bckc); }
+#endif
+	if(backcod) {
+		bckc = backcod;
+		backcod = 0;
+		return(bckc);
+	}
 #endif
 	if(cod==0) {
 		cod=r_key(); /* сначала прочитать код с клавиатуры и распознать по базе termcap/terminfo*/

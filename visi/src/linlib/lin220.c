@@ -43,9 +43,9 @@
 
 /*extern char *malloc();*/
 
-LFRAME hwframe;/* = { 0 };*/
+LFRAME hwframe = { 0 };
 
-LFRAME *lframe;
+/*LFRAME *lframe;*/
 
 #if 0
 #ifdef DEMOS2
@@ -249,21 +249,23 @@ void hw_set()
 		hwframe.maxco = tty_co;
 	}
 */
-	lframe = &hwframe;
+	lfptr = &hwframe;
 
 	hwframe.baseli = hwframe.baseco = 0; /* = 1; TODO revise this */
 
-	if ((p = getenv("LINES")))
-		hwframe.maxli = atoi(p);
 	if (hwframe.maxli == 0)
 		hwframe.maxli = tgetnum("li");
+	if ((p = getenv("LINES")))
+		hwframe.maxli = atoi(p);
 	if (hwframe.maxli > MAXLICO)
 		hwframe.maxli = MAXLICO;
+	if (hwframe.maxli < 4)
+		hwframe.maxli = 4;
 
-	if ((p = getenv("COLUMNS")))
-		hwframe.maxco = atoi(p);
 	if (hwframe.maxco == 0)
 		hwframe.maxco = tgetnum("co");
+	if ((p = getenv("COLUMNS")))
+		hwframe.maxco = atoi(p);
 	if (hwframe.maxco > MAXLICO)
 		hwframe.maxco = MAXLICO;
 #endif

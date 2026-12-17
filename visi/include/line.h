@@ -12,7 +12,7 @@
  */
 
 #include <unistd.h>
-
+/*#include <sys/types.h>*/
 #ifndef line_h_def
 #define line_h_def
 
@@ -21,7 +21,6 @@
 #include <wchar.h>
 
 #define VISI_SIG_POSIX 0	/* =1 use sigaction() for signals; =0 use signal() */
-
 
 #if _POSIX_C_SOURCE >= 200112L
 /* need for nanosleep() used in place of sleep();
@@ -102,9 +101,14 @@ extern  int   vtti;
 /* typedef unsigned int kbcod; /* код клавиши, например '^M', 'P1', 'k1' */
 typedef int   kbcod;  /* keyboard code, after parsing from esc-sequence */
 
-/*typedef short int  bool;  /* format for short numbers and flags */
+#define KBCOD_SIZEOF 4 /*sizeof(kbcod) does not work, define manually*/
 
-#define KBCOD_INT32 /* mandatory for both 32-bit and64-bit systems */
+#if KBCOD_SIZEOF == 4
+#define KBCOD_UTF8 /* mandatory for modern 32-bit and 64-bit systems */
+#endif
+#if KBCOD_SIZEOF == 2
+#define KBCOD_INT16	/*for ancient 16-bit platform, eg PDP11*/
+#endif
 
 #ifdef KBCOD_INT16
 /* манипуляции с кодом клавиши (переменная типа kbcod) (sizeof(int)>=16)*/
@@ -122,7 +126,7 @@ typedef int   kbcod;  /* keyboard code, after parsing from esc-sequence */
 #define ISCTL( c )      (cod1(c) != 0 ? 1 : 0)
 #endif /*KBCOD_INT16*/
 
-#ifdef KBCOD_INT32
+#ifdef KBCOD_UTF8
 /* Unicode support on 32/64 bit architectures (sizeof(int)>=32)
  * kbcod contains mixed value:
  * mask for control logical code does not cover byte 0 (is printable ASCII);
@@ -154,24 +158,62 @@ typedef int   kbcod;  /* keyboard code, after parsing from esc-sequence */
 
 #endif /*KBCOD_INT32*/
 
+/*
+ * parsed single-key commands
+ */
+/* arrow: up, down, left, right */
+#define KB_AU     KBCOD('A','U')
+#define KB_AD     KBCOD('A','D')
+#define KB_AL     KBCOD('A','L')
+#define KB_AR     KBCOD('A','R')
+/* exit, help, keypad on/off, print, newline/Enter */
+#define KB_EX     KBCOD('E','X')
+#define KB_CA     KBCOD('C','A')
+#define KB_HE     KBCOD('H','E')
+#define KB_KP     KBCOD('K','P')
+#define KB_PR     KBCOD('P','R')
+#define KB_NL     KBCOD('N','L')
+/* delete(backspace), refresh, tab */
+#define KB_DE     KBCOD('D','E')
+#define KB_RE     KBCOD('R','E')
+#define KB_TA     KBCOD('T','A')
+/* linlib 4 since 2017-05 */
+/* insert, delete(forward), home, end, PageUp, PageDown */
+#define KB_KI     KBCOD('K','I')
+#define KB_KD     KBCOD('K','D')
+#define KB_KH     KBCOD('K','H')
+#define KB_KE     KBCOD('K','E')
+#define KB_PU     KBCOD('P','U')
+#define KB_PD     KBCOD('P','D')
+#define KB_SP     KBCOD('S','P') /* never detected, used in help pages */
+/* linlib 4 since 2026-12*/
+#define KB__E     KBCOD('_','E') /* single ESC detected*/
+#define KB_ESC  KB__E
+#define KB__W     KBCOD('_','W') /* SIGWINCH detected, need refresh */
+#define KB_WINCH KB__W
+
+ extern void  winsize(void); /*get NEW size of terminal window, internal default*/
+extern  void (*winch_size)();
+
 #ifndef FALSE
 #define TRUE    1
 #define FALSE   0
 #endif
 
+/*
 #if !defined(bool)
 typedef short int bool;
 #endif
-
+*/
 	/*
 	 * unified line (field) description
 	 */
 typedef struct  {
-	bool    size;           /* size occupied on screen, incl. prompter */
-	bool    line;           /* line number (row) on a screen */
-	bool    colu;           /* column number on screen (prompter position) */
-	bool    flag;           /* suspension flags */
-	int     attr;           /* attributes word */
+	short/*bool*/    size;           /* size occupied on screen, incl. prompter */
+	short/*bool*/    line;           /* line number (row) on a screen */
+	short/*bool*/    colu;           /* column number on screen (prompter position) */
+	short/*bool*/    flag;           /* suspension flags */
+	int     attr;                    /* attributes word */
 	void   *cvts;    /* string of format conversion (sprintf) */
 	int   (*cvtf)();      /* function of format conversion () */
 	int   (*test)();      /* input check function */
@@ -230,34 +272,6 @@ typedef struct  {
 #define U8SOBJ  0100    /* line->varl points to u8sobj_t */
 #define WCSOBJ  0200    /* line->varl points to wcsobj_t */
 
-	/*
-	 * parsed single-key commands
-	 */
-/* arrow: up, down, left, right */
-#define KB_AU     KBCOD('A','U')
-#define KB_AD     KBCOD('A','D')
-#define KB_AL     KBCOD('A','L')
-#define KB_AR     KBCOD('A','R')
-/* exit, help, keypad on/off, print, newline/Enter */
-#define KB_EX     KBCOD('E','X')
-#define KB_CA     KBCOD('C','A')
-#define KB_HE     KBCOD('H','E')
-#define KB_KP     KBCOD('K','P')
-#define KB_PR     KBCOD('P','R')
-#define KB_NL     KBCOD('N','L')
-/* delete(backspace), refresh, tab */
-#define KB_DE     KBCOD('D','E')
-#define KB_RE     KBCOD('R','E')
-#define KB_TA     KBCOD('T','A')
-/* linlib 4 since 2017-05 */
-/* insert, delete(forward), home, end, PageUp, PageDown */
-#define KB_KI     KBCOD('K','I')
-#define KB_KD     KBCOD('K','D')
-#define KB_KH     KBCOD('K','H')
-#define KB_KE     KBCOD('K','E')
-#define KB_PU     KBCOD('P','U')
-#define KB_PD     KBCOD('P','D')
-#define KB_SP     KBCOD('S','P') /* never detected, used in help pages */
 
 /*
  * io_set flags
@@ -293,7 +307,8 @@ typedef struct {
 } LFRAME;
 
 extern LFRAME hwframe; /* hardware frame, initialized in hw_ini() */
-extern LFRAME *lframe; /* logical current frame, by default is &hwframe */
+extern LFRAME lfmain;  /* logincal frame, tuned by winsize()*/
+extern LFRAME *lfptr; /* logical current frame, by default is &hwframe */
 
 /*
  * string object limited itself
@@ -381,10 +396,10 @@ extern  int u8nopass;
  * current state of screen, point on screen before output of printable char(s)
  */
 typedef struct {
-	bool    sc_li;  /* line */
-	bool    sc_co;  /* column */
-	int     sc_at;  /* attributes */
-/*	char   *sc_ac;     w_sgr() arg - ANSI color */
+	short/*bool*/    sc_li;  /* line */
+	short/*bool*/    sc_co;  /* column */
+	int              sc_at;  /* attributes */
+/*	char            *sc_ac;  /* w_sgr() arg - ANSI color */
 } SCRN;
 
 extern int		sgrmode; /* runtime attributes setup mode */
@@ -399,6 +414,7 @@ extern int		sgrmode; /* runtime attributes setup mode */
  void     vsig_on(void);
  void     vsig_off(void);
  void     vsignal(int); /*dispatch for both above, may be redeclared*/
+  int     sigw_set();
 
  int	  ttyinp(void); /*lowest (system) routine for keyboard read */
 
@@ -408,7 +424,6 @@ extern int		sgrmode; /* runtime attributes setup mode */
  void     w_strn(const char *, int);
   int     w_putc(int);
  void     k_pad(int);     /* refer to lin215.c */
-
 
 /* lin2xx - phisical level of terminal control */
   void    at_set(int p);
@@ -481,7 +496,7 @@ extern  const char   *vexdir; /* visi/linlib extra files directory */
 #define STR_OVRSZ 2048	/* applicable for wcsobj_t */
 
 /* internal function, called from hw_set only */
- int	gtty_sz();
+  int	gtty_sz();
 /*extern int tty_li, tty_co;*/
 	/*
 	 * DEBUG messages constants
@@ -489,8 +504,8 @@ extern  const char   *vexdir; /* visi/linlib extra files directory */
 	 * watch/clock and e_str indicator shares common place
 	 * on the screen
 	 */
-#define WSHOW_LI (lframe->maxli - 2)
-#define WSHOW_CO (lframe->maxco - 9)
+#define WSHOW_LI (lfptr->maxli - 2)
+#define WSHOW_CO (lfptr->maxco - 9)
 #define WSHOW_AT TXT|VEXT
 #define WSHOW_EDIT (WSHOW_CO    - 8)
 

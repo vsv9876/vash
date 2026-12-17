@@ -405,8 +405,8 @@ char *tmpstr;
 	char tmps[STRBUF];
 	int i;
 	/*VJOB *j;*/
-	bool mode_l = 0;
-	bool mode_d = 0;
+	/*bool*/short mode_l = 0;
+	/*bool*/short mode_d = 0;
 
 	orenum();
 

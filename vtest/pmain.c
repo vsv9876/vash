@@ -44,16 +44,18 @@ int main()
 
     hw_set();
 
-/*	signal( SIGINT, SIG_IGN );
-	signal( SIGQUIT, SIG_IGN );*/
+    sigw_set();
 
     io_set(VT_ON);
+
 	signal( SIGQUIT, SIG_DFL );
 
     vmain();    /* СМ. ФАЙЛ pvmain.cv */
 
     er_eop(0);
+
     io_set(VT_OFF);
+
     printf("\n");
     exit(0);
 }

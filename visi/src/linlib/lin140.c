@@ -8,13 +8,14 @@
  *  New version for POSIX termios.h.
  */
 
-#include <unistd.h>
+/*#define _POSIX_C_SOURCE 200809L*/
 #include <stdio.h>
+#include <stdlib.h>
+#include <signal.h>
+#include <unistd.h>
+
 #include "line.h"
 #include "line0.h"
-
-/*#define _POSIX_C_SOURCE*/
-#include <signal.h>
 
 #ifdef USE_TERMIOS
 #include <signal.h>
@@ -41,7 +42,7 @@ static int vt_off(void);
 static int vt_on(void);
 static void vt_ini(void);
 
-int gtty_sz()
+ int gtty_sz()
 {
 	int ret;
 	struct winsize wsz;
@@ -94,7 +95,7 @@ void vsig_on(void) {
 
 #else
 	signal(SIGHUP, &onintr);
-	fsig = signal(SIGINT,SIG_IGN);
+	fsig = signal(SIGINT, SIG_IGN);
 	if( fsig == SIG_DFL )   {
 		fsig = &onintr;
 		signal( SIGINT, fsig );
@@ -319,6 +320,29 @@ ret_c:
 }
 #else
 
+volatile sig_atomic_t sig_winch = 0; /*special for sigwinch handler*/
+
+void handle_sigwinch(int sig)
+{
+	(void) sig; /*WTF syntax... (void) */
+	sig_winch = 1;
+}
+
+int sigw_set()
+{
+	struct sigaction sa;
+
+	sa.sa_handler = handle_sigwinch;
+	sigemptyset(&sa.sa_mask);
+	sa.sa_flags = 0; /*no SA_RESTART ! read() will be interrupted */
+
+	if (sigaction(SIGWINCH, &sa, NULL) < 0) {
+		perror("sigaction set_sigwinch()");
+				return(1);
+	}
+	return(0);
+}
+
 /* эта функция читает поток мультибайтовых символов,
  * но требует асинхронного режима и работает не с потоком, а с дескриптором файла;
  *
@@ -329,7 +353,7 @@ ttyinp()
 {
 	extern void next_j();
 	int  e_saved;
-	char cc[1];
+	char cc[6];
 	int  c;
 
 	next_j();       /* один раз перед вводом каждого символа */
@@ -355,16 +379,20 @@ ttyinp()
 	}
 #endif
 
+retry_sigwinch:
 	if (read(vtti, cc, 1) < 0) {
 #if 0
 		io_set(VT_ON);
 #endif
-		perror("\r\nread(vtti)");
-		fprintf(stderr, "\r\n-- missed tcsetpgrp ?--\n");
-#if 0
-		 raise(SIGSTOP/*TTIN*/); /*WTF? debug?*/
-#endif
-		/*exit(1);*/
+		if (errno == EINTR) { /*SIGWINCH*/
+			/*return ( 0 );*/
+			return(0);/*goto retry_sigwinch;*/
+		}
+		if (errno == EIO) { /*pgrp problem*/
+			perror("\r\nread(vtti)");
+			raise(SIGSTOP/*TTIN*/); /* debug this */
+		    /*exit(1);*/
+		}
 	}
 	c = cc[0] & 0377;
 	return (c);

@@ -13,10 +13,13 @@
  *      Author: vsv
  */
 
+#define _GNU_SOURCE
 #include <unistd.h>
+#include <stdint.h>
+#include <stdlib.h>
 #include <termios.h>
+
 #include <signal.h>
-#include <sys/wait.h>
 
 #ifndef VASH_VJOBS_H
 #define VASH_VJOBS_H

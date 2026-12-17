@@ -47,11 +47,11 @@ extern SCRN scrn;
 /*static int edbak = 0;	/* флаг: копировать буфер редактирования обратно при выходе из e_str */
 
 /* variables actual after calling vshift() */
-static int Lstop, Rstop; /* left stop, right stop -both inside vsize */
-static int Nshift = 0;
-static bool Nmore = 0;	/* string out of right vsize border */
+static int   Lstop, Rstop; /* left stop, right stop -both inside vsize */
+static int   Nshift = 0;
+static short Nmore = 0;	/* string out of right vsize border */
 
-static int Nsize = 0;	/* size */
+static int   Nsize = 0;	/* size */
 
 /*
  * edit mode indicator and clock both shared the same place on the screen
@@ -694,12 +694,20 @@ int     *ofsp;          /* index pointer for editing position (cursor position) 
 					linctl.edinsm=(linctl.edinsm ? 0 : 1); /* toggle Ins/Ovr*/
 					edinfo(1);
 					break;
+				case KB_WINCH:
+					winch_size();
+					unr_c(KB_RE);
+					break;
 				default:
 					bell();
 					break;
 				};
 				break;
 
+			case KB_WINCH:
+				winch_size();
+				unr_c(KB_RE);
+				break;
 			/* linlib 4 since 2017-05 */
 			case KB_KE:
 				i = fnd_lend(wc_s, i, size);

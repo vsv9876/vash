@@ -25,7 +25,7 @@
  * 
  */
 
-
+#include <signal.h>
 #include <stdio.h>
 #include "line.h"
 #include "line0.h"
@@ -33,7 +33,7 @@
 extern  int     ttyinp();
 extern  KBF     kbf[];
 
-/*extern int mb_cur_max;*/
+extern volatile sig_atomic_t sig_winch;
 
 /*------------------------------------------------------*/
 /* ВЕРНУТЬ cod, ЕСЛИ НИЧЕГО НЕ СОВПАЛО, ЛИБО КОД linlib */
@@ -119,6 +119,10 @@ kbcod cod;
 	while (cbytes > 1) {
 		cbytes -= 1;
 		cc = ttyinp(); /* read next byte in multi-byte sequence */
+		if (cc == 0 && sig_winch) {
+			sig_winch = 0;
+			return KB_WINCH;
+		}
 		if ((0b11000000 & cc) != 0b10000000) {
 		    /* Error: premature end of multibyte sequence */
 		    return (0x0); /*(0xffffffff);*/
@@ -140,6 +144,10 @@ kbcod r_key()
 	register int pars ;         /* k_pars() = */
 
 	cod = ttyinp();
+	if (cod == 0 && sig_winch) {
+		sig_winch = 0;
+		return KB_WINCH;
+	}
 
 	if(cod == -1)
 		return( -1);    /* АСИНХРОННЫЙ РЕЖИМ - БЕЗ ОЖИДАНИЯ */
