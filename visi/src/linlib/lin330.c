@@ -474,9 +474,9 @@ int    *ofsp;       /* указатель на величину смещения
 	kbcod cod;
 	int     _edshow, _edinff, _edinsm;
 
-	_edshow = linctl.edshow; linctl.edshow = 1; /* 0 */
-	_edinff = linctl.edinff; linctl.edinff = 0; /* 0 */
-	_edinsm = linctl.edinsm; linctl.edinsm = 1;
+	_edshow = linctl.edshow; /*linctl.edshow = 1; /* 0 */
+	_edinff = linctl.edinff; /*linctl.edinff = 0; /* 0 */
+	_edinsm = linctl.edinsm; /*linctl.edinsm = 1; /**/
 
 	cod = e_str(wcso/*buf*/, vsize, ctst, ofsp);
 
@@ -655,14 +655,17 @@ int     *ofsp;          /* index pointer for editing position (cursor position) 
 
 		/*i_prev = i;*/
 		cod = r_cod(0);
-
+#if 0
 		/* test&modify input with optional function, if requested */
 		ok = ctst ? (*ctst)(cod, size, i) : cod;
-		if(ok == -1) {	/* prevent output outside real screen borders */
+		if(ok == -1 || ok == KB_WINCH) {	/* prevent output outside real screen borders */
+			cod = KB_RE;
 			goto ret;
 		} else if(ok == 0) {
 			bell(); /* TODO: another indication */
 		} else {
+#endif
+		if (1) {
 			switch(cod/* = ok*/) {
 			case KB_PR: /* prefixed option -- ДОП. КОМАНДЫ РЕДАКТОРА СТРОКИ */
 				switch(r_cod(0)) {
@@ -696,17 +699,19 @@ int     *ofsp;          /* index pointer for editing position (cursor position) 
 					break;
 				case KB_WINCH:
 					winch_size();
-					unr_c(KB_RE);
+					/*unr_c(KB_RE);*/
+					goto ret;
 					break;
 				default:
-					bell();
+					w_bell();
 					break;
 				};
 				break;
 
 			case KB_WINCH:
 				winch_size();
-				unr_c(KB_RE);
+				/*unr_c(KB_RE);*/
+				goto ret;
 				break;
 			/* linlib 4 since 2017-05 */
 			case KB_KE:
@@ -772,7 +777,7 @@ ret:
 
 	j = iv - 1;
 	if (wc_iv[j] + wcwidth(wc_s[j]) > size) {
-		bell();
+		w_bell();
 		w_wchr(wc_s[j] = L' '); /* cod will not enter ever */
 		wc_iv[j] = 1;			/* actualize the map */
 	}

@@ -130,7 +130,7 @@ void vmain()
 			/*w_emsg("no_help.lb"); w_page(linem);*/
 			break;
 		case KB_EX :
-			bell();
+			w_bell();
 			w_msg(ERR, "Please, use menu - quit");
 			break;
 		default :

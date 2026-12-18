@@ -8,7 +8,7 @@
  *  New version for POSIX termios.h.
  */
 
-/*#define _POSIX_C_SOURCE 200809L*/
+//#define _POSIX_C_SOURCE 200809L
 #include <stdio.h>
 #include <stdlib.h>
 #include <signal.h>
@@ -71,10 +71,10 @@ static int l_vtoff = -1;*/
 
 static void onintr(int);
 
-static   void     (*fsig)();
+static   void     (*fsig)(int);
 /*TODO
 static struct sigaction act_def = { onintr, NULL, 0, 0, NULL };
-static struct sigation osig;
+static struct sigaction osig;
 */
 /*
  * signal disposition for VIDEO mode
@@ -200,15 +200,12 @@ static void vt_ini()
 	 */
 	if (s_vtoff == 0) {
 		tcgetattr(vtti, &t_vtoff);
-		/* get copy of common flags from prepare settings for vt_on */
+		/* get copy of common flags from settings prepared for vt_on */
 		memcpy(&t_vton, &t_vtoff, sizeof(t_vton));
 		s_vton = s_vtoff = 1;
 	}
 
 	t_vton.c_iflag = (t_vton.c_iflag & (~(ICRNL|IGNCR)));
-/*	t_vton.c_oflag = (t_vton.c_oflag & (~(OPOST|ONLCR)));  ~(|)
-	t_vton.c_lflag = ISIG;*/
-	/*t_vton.c_lflag = (t_vton.c_lflag | (t_vtoff.c_lflag & (TOSTOP)));*/
 	t_vton.c_lflag = t_vtoff.c_lflag;
 	t_vton.c_lflag = (t_vton.c_lflag & (~(ISIG|ICANON|ECHO)));
 	t_vton.c_lflag |= (t_vtoff.c_lflag & TOSTOP);
@@ -224,8 +221,8 @@ static void vt_ini()
 	t_vton.c_cc[VSTART] = t_vtoff.c_cc[VSTART];
 	t_vton.c_cc[VSTOP]  = t_vtoff.c_cc[VSTOP];
 */
-	t_vton.c_cc[VMIN ]  = 1; /* TODO check design of using termios */
-	t_vton.c_cc[VTIME]  = 1;
+	t_vton.c_cc[VMIN ]  = 0; /* read a byte immediately or return 0 */
+	t_vton.c_cc[VTIME]  = 1; /* after 100ms timeout calling ttyinp() */
 #if 0
 	t_vton.c_cc[VLNEXT]   = CNUL;
 	t_vton.c_cc[VDISCARD] = CNUL;
@@ -379,6 +376,7 @@ ttyinp()
 	}
 #endif
 
+	cc[0] = '\0';
 retry_sigwinch:
 	if (read(vtti, cc, 1) < 0) {
 #if 0
@@ -386,7 +384,7 @@ retry_sigwinch:
 #endif
 		if (errno == EINTR) { /*SIGWINCH*/
 			/*return ( 0 );*/
-			return(0);/*goto retry_sigwinch;*/
+			return(KB_WINCH); /*return(0); /*goto retry_sigwinch;*/
 		}
 		if (errno == EIO) { /*pgrp problem*/
 			perror("\r\nread(vtti)");
@@ -394,7 +392,11 @@ retry_sigwinch:
 		    /*exit(1);*/
 		}
 	}
-	c = cc[0] & 0377;
+	else if (cc[0] == '\0') {
+		return 0; /*it's probably EOF*/
+	} else {
+		c = cc[0] & 0377;
+	}
 	return (c);
 }
 #endif

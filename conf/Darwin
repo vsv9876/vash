@@ -17,8 +17,8 @@ TERMLIB     = -ltermcap
 #TERMLIB     = -ltinfo
 
 # checked on MacOSX11.7.Internal.sdk
-CC          = clang -arch arm64 -arch x86_64 $(DEBUG) \
-		-Wwrite-strings -Wno-comment
+CC          = clang -arch arm64 -arch x86_64 $(DEBUG) -Wwrite-strings \
+		-Wno-comment -Wno-incompatible-function-pointer-types
 
 LINKER      = clang -arch arm64 -arch x86_64 $(DEBUG)
 

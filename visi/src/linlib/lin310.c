@@ -30,7 +30,7 @@
 #include "line.h"
 #include "line0.h"
 
-extern  int     ttyinp();
+/*extern  int     ttyinp();*/
 extern  KBF     kbf[];
 
 extern volatile sig_atomic_t sig_winch;
@@ -41,18 +41,22 @@ extern volatile sig_atomic_t sig_winch;
 kbcod  k_pars(cod)
 int cod;
 {
-	extern int escseq();
-
 	register int n;
 	register KBF *kbfp;
 	register char *esccod;
 	int  like;               /* ФЛАГ: ЕСТЬ ПОХОЖИЕ ШАБЛОНЫ */
+	int  chk;
 	char kbuf[10];
 
 	kbuf[0] = cod & 0177;
 	kbuf[1] = 0;
 	like = 1;               /* НАДО С ЧЕГО-ТО НАЧАТЬ */
-	for(n=1; like!=0; ) {
+	for(n = 1; like != 0; n++) {
+
+		kbuf[n] = chk = escseq( ttyinp() );
+		if (n == 1 && chk == 0)
+			return(KB_ESC);
+		kbuf[n + 1] = 0;
 
 		like = 0;
 		for(kbfp = kbf; kbfp->t_key; kbfp++) {
@@ -67,9 +71,10 @@ int cod;
 		if(like == 0) {
 			if(n == 1)
 				return((kbcod)cod);
-			else
+			/*else
 				return( 0);     /* НИЧЕГО ПОХОЖЕГО */
 		}
+#if 0
 		else {
 			/* получить код кодовой последовательности -
 			 * здесь есть трудности,
@@ -78,11 +83,16 @@ int cod;
 			 * если вводятся русские буквы.
 			 */
 /*                      cod=ttyinp();           */
-			kbuf[n++] = escseq(   ttyinp() );
+			kbuf[n++] = chk = escseq( ttyinp() );
+
+			if (chk == KB_WINCH)
+				return(KB_ESC);
+
 			kbuf[n  ] = 0;
 		}
+#endif
 	}
-	return(KBCOD('O','O'));   /* НА ВСЯКИЙ СЛУЧАЙ ДЛЯ ОТЛАДКИ */
+	return(KBCOD('?','_'));   /* not recognized but pressed */
 }
 
 /*
@@ -143,47 +153,54 @@ kbcod r_key()
 	register kbcod cod ; /* next byte from input stream */
 	register int pars ;         /* k_pars() = */
 
-	cod = ttyinp();
-	if (cod == 0 && sig_winch) {
-		sig_winch = 0;
-		return KB_WINCH;
-	}
+	while (1) {
 
+		cod = ttyinp();
+
+		if (cod == 0) {
+			if (sig_winch) {
+				sig_winch = 0;
+				return KB_WINCH;
+			}
+			else
+			 continue;
+		}
+
+#ifdef KOI8_RETRO
 	if(cod == -1)
 		return( -1);    /* АСИНХРОННЫЙ РЕЖИМ - БЕЗ ОЖИДАНИЯ */
-#ifdef KOI8_RETRO
 	else
 		cod &= 0377;    /* ПОДАВИТЬ ЗНАКОВОЕ РАСШИРЕНИЕ int=char */
 
 	if(cod >= 0200 && cod < 0300)
 		cod &= 0177;    /* А ВДРУГ "РУССКИЙ" #,%,?, И Т.Д. */
 #endif
-	/* ТЕРМИНАЛО-ЗАВИСИМЫЙ КОД */
-	pars = k_pars(cod);
-	if(cod != pars)
-		return(pars); /* OK, key recognized from termcap/terminfo database */
-
+		/* ТЕРМИНАЛО-ЗАВИСИМЫЙ КОД */
+		if (cod == '\033') {
+			pars = k_pars(cod);
+			if (cod != pars)
+				return (pars); /* OK, key recognized from termcap/terminfo database */
+		}
 #if 0
 	/* ОБРАБОТКА РУССКИХ И АНГЛИЙСКИХ ПЕЧАТНЫХ КОДОВ */
 	else if(((cod < 0377)&&(cod > 0277))
 	|| ((cod > 037)&&(cod < 0177)))
 		return(cod);
 #endif
-	/* UTF-8 parsing there - it working for both locales: legacy 8-bit and utf-8 */
-	if (cod > 0177) {
-		cod = r_codep(cod);
-		if (u8nopass) {	/* suppress upper codes from utf8/unicode table */
-			cod = L'\0';
+		/* UTF-8 parsing there - it working for both locales: legacy 8-bit and utf-8 */
+		if (cod > 0177) {
+			cod = r_codep(cod);
+			if (u8nopass) { /* suppress upper codes from utf8/unicode table */
+				cod = L'\0';
+			}
 		}
-	}
-	/* ASCII DEL */
-	if (cod == 0177) {
-		return(KBCOD('d','e'));
-	}
-	else if(cod > 0 && cod < 040) {  /* Nonprintable ASCII */
-		return( KBCTL(cod + ('A'-'\001')));
-	}
-	else {
-		return(cod);   /* finish, parsed */
+		/* ASCII DEL */
+		if (cod == 0177) {
+			return (KBCOD('d', 'e'));
+		} else if (cod > 0 && cod < 040) { /* Nonprintable ASCII */
+			return (KBCTL(cod + ('A' - '\001')));
+		} else {
+			return (cod); /* finish, parsed */
+		}
 	}
 }

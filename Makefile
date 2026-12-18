@@ -92,7 +92,7 @@ debug:;
 	./configure -d
 
 clang:;
-	./configure -s=Linux-clang -d
+	./configure -s=Linux-clang
 
 static:;
 	./configure -S

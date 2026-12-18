@@ -19,7 +19,8 @@ TERMLIB     = -ltinfo
 #LINKER      = gcc -traditional
 
 # checked on FreeBSD 14.1-RELEASE
-CC          = cc $(DEBUG) -std=c89 -Wwrite-strings
+CC          = clang $(DEBUG) -Wwrite-strings \
+                -Wno-comments -Wno-incompatible-function-pointer-types
 
-LINKER      = cc $(DEBUG)
+LINKER      = clang $(DEBUG)
 

@@ -135,7 +135,7 @@ typedef int   kbcod;  /* keyboard code, after parsing from esc-sequence */
  */
 
 /*
- * kbcod control prefix, outside the Unicode space (bigger 0x10ffffff)
+ * kbcod control prefix, outside the Unicode space (upper then 0x10ffffff)
  */
 #define KBPRE 0x1f000000
 /* extract 1st than 2nd char symbol from a kbcod */
@@ -155,6 +155,7 @@ typedef int   kbcod;  /* keyboard code, after parsing from esc-sequence */
 
 /* check if kbcod is linlib control code */
 #define ISCTL( c )      (((c) & KBPRE) == KBPRE)
+#define ISKBPRE( c )    (((c) & KBPRE) == KBPRE)
 
 #endif /*KBCOD_INT32*/
 
@@ -185,6 +186,7 @@ typedef int   kbcod;  /* keyboard code, after parsing from esc-sequence */
 #define KB_KE     KBCOD('K','E')
 #define KB_PU     KBCOD('P','U')
 #define KB_PD     KBCOD('P','D')
+/*below macro are not defined via kbf[] */
 #define KB_SP     KBCOD('S','P') /* never detected, used in help pages */
 /* linlib 4 since 2026-12*/
 #define KB__E     KBCOD('_','E') /* single ESC detected*/
@@ -205,20 +207,24 @@ extern  void (*winch_size)();
 typedef short int bool;
 #endif
 */
+
 	/*
 	 * unified line (field) description
 	 */
-typedef struct  {
+typedef struct line_ LINE;
+struct line_ {
 	short/*bool*/    size;           /* size occupied on screen, incl. prompter */
 	short/*bool*/    line;           /* line number (row) on a screen */
 	short/*bool*/    colu;           /* column number on screen (prompter position) */
 	short/*bool*/    flag;           /* suspension flags */
 	int     attr;                    /* attributes word */
 	void   *cvts;    /* string of format conversion (sprintf) */
-	int   (*cvtf)();      /* function of format conversion () */
-	int   (*test)();      /* input check function */
+	int   (*cvtf)                    /* function of format conversion () */
+			(LINE *, kbcod, char *, char*);
+	int   (*test)                    /* input check function */
+			(LINE *, kbcod);
 	void   *varl;    /* address of a variable linked with a line */
-} LINE ;
+};
 
 	/*
 	 * attributes of word bits
@@ -414,9 +420,10 @@ extern int		sgrmode; /* runtime attributes setup mode */
  void     vsig_on(void);
  void     vsig_off(void);
  void     vsignal(int); /*dispatch for both above, may be redeclared*/
-  int     sigw_set();
+  int     sigw_set();  /* sigwinch_setup */
 
  int	  ttyinp(void); /*lowest (system) routine for keyboard read */
+ int      escseq(int);
 
  void     w_chr(char);
  void     w_raw(const char *);
@@ -441,7 +448,7 @@ extern  kbcod   last_cod;
 
   kbcod   k_pars(int);
 
-  void    bell();
+  void    w_bell();
 
   void    cp_fet(void);
   void    cp_sav(void);

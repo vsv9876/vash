@@ -528,7 +528,7 @@ const char *s;
 		kt1[i].kt_key);
 		cp_set((i%10)+2, 0, TXT); w_str(tmps); er_eol(TXT);
 		if ( (i+1) % 10 ) ;
-		else    { bell(); r_cod(0); er_pag(); }
+		else    { w_bell(); r_cod(0); er_pag(); }
 	}
 	for (i=0; kt2[i].kt_key; i++) {
 		sprintf(tmps, "kt2: %d:%d:'%s'",
@@ -537,7 +537,7 @@ const char *s;
 		kt2[i].kt_key);
 		cp_set((i%10)+2, 0, TXT); w_str(tmps);
 		if ( (i+1) % 10 ) ;
-		else    { bell(); r_cod(0); er_pag(); }
+		else    { w_bell(); r_cod(0); er_pag(); }
 	}
 	return(1);
 }

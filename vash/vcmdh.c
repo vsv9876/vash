@@ -419,7 +419,7 @@ kbcod cod;
 			}*/
 		}
 		else
-			bell();
+			w_bell();
 		break;
 	}
 	return (TRUE);
@@ -557,7 +557,7 @@ wchar_t  *cmd0;
 	}
 
 	if (cmdplast < 1) {
-		bell(); return (ret);
+		w_bell(); return (ret);
 	}
 	/*cp_set(clm._y0 - 1, lframe->maxco - 1, TXT);*/   /* СОХРАНИТЬ СВИТОК, СМ. НИЖЕ */
 

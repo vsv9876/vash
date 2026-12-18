@@ -352,7 +352,7 @@ char *cmdlbl;   /* вывеска для показа вместо команд�
 	    }
 		switch(cod) {
 		default:
-			bell();
+			w_bell();
 			continue;
 #if 0
 			/* this case does not working - re_str() above does not return on KB_SP*/
@@ -380,13 +380,13 @@ char *cmdlbl;   /* вывеска для показа вместо команд�
 			if (vflag.histsn && cmd0[0] == 0)
 				cmdhget(0);
 			if (!cmdprv(cmd0))
-				bell();
+				w_bell();
 
 			break;
 		case KB_AD:
 			/* следующая команда */
 			if ( !cmdnxt(cmd0) )
-				bell();
+				w_bell();
 			break;
 		case KB_RE:
 			er_pag(); w_cmd(cmd0); /*TODO: er_pag() covers extra space on screen - better er_eop() below y0_top */
@@ -397,7 +397,7 @@ char *cmdlbl;   /* вывеска для показа вместо команд�
 				old_pos = pos;
 
 				if ((slsize = try_compl(&cmd0[0], &pos, STRBUF/*lframe->maxco - 2*/)) < 0)
-					bell();
+					w_bell();
 
 				if (pos == old_pos && sgglist->sl_size > 0) {
 					hlp_compl();
