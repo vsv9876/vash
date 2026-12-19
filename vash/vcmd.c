@@ -99,8 +99,8 @@ kbcod   cod;    /* код нажатой клавиши */
 	} else {
 		/*
 		 * workaround: any printable non-ascii but single-byte code;
-		 * normal solution may be to use wchar_t for patcmp()
-		 * and lastkey[] and so on;
+		 * normal solution may be to use wchar_t for compare between
+		 * patcmp() and lastkey[], and so on;
 		 * anyway rc files are encoded ASCII-only (must be encoded!)
 		 */
 		lastkey[0] = 0243 /*0xff & cod*/;

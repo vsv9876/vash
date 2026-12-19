@@ -44,7 +44,7 @@ int main()
 
     hw_set();
 
-    sigw_set();
+    sigwch_set();
 
     io_set(VT_ON);
 

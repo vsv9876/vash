@@ -325,7 +325,7 @@ void handle_sigwinch(int sig)
 	sig_winch = 1;
 }
 
-int sigw_set()
+int sigwch_set()
 {
 	struct sigaction sa;
 
@@ -382,7 +382,7 @@ retry_sigwinch:
 #if 0
 		io_set(VT_ON);
 #endif
-		if (errno == EINTR) { /*SIGWINCH*/
+		if (errno == EINTR && sig_winch) {
 			/*return ( 0 );*/
 			return(KB_WINCH); /*return(0); /*goto retry_sigwinch;*/
 		}
@@ -391,6 +391,7 @@ retry_sigwinch:
 			raise(SIGSTOP/*TTIN*/); /* debug this */
 		    /*exit(1);*/
 		}
+		/*TODO process other errors...*/
 	}
 	else if (cc[0] == '\0') {
 		return 0; /*it's probably EOF*/

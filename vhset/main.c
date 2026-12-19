@@ -405,7 +405,7 @@ int main(void)
 
     hw_set();
 
-    sigw_set();
+    sigwch_set();
 
     /* save tuned settings before editing them */
     kbl_save(&vh_before);

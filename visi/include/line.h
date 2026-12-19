@@ -420,7 +420,7 @@ extern int		sgrmode; /* runtime attributes setup mode */
  void     vsig_on(void);
  void     vsig_off(void);
  void     vsignal(int); /*dispatch for both above, may be redeclared*/
-  int     sigw_set();  /* sigwinch_setup */
+  int     sigwch_set();  /* sigwinch_setup */
 
  int	  ttyinp(void); /*lowest (system) routine for keyboard read */
  int      escseq(int);
