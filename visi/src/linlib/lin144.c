@@ -4,11 +4,6 @@
 **      +----------+    ВИДЕОТЕРМИНАЛОВ
 **/
 
-/*
- *  winsize()
- *  it is free to redefine it - tune lframe, called from winresize()
- */
-
 #include <unistd.h>
 #include <stdio.h>
 #include "line.h"
@@ -25,6 +20,12 @@
 #include <stdlib.h>
 #include <errno.h>
 
+/*
+ *  winsize()
+ *    tune lframe structure, called via pointer winch_size();
+ *
+ *  it is free to redeclare it in your program
+ */
  void winsize()
 {
  	if (0 != gtty_sz()) {
