@@ -405,24 +405,26 @@ int main(void)
 
     hw_set();
 
-    sigw_set();
+    sigwch_set();
 
     /* save tuned settings before editing them */
     kbl_save(&vh_before);
 
-    /*winresize();*/
-
-    lfmain.maxli  =  24;
-	/* lfmain.baseli = -24; */
-	lfmain.baseli = hwframe.maxli - lfmain.maxli;
-	/*lfmain.baseco = 0;*/
-	/* correct below maxsize */
-	if (lfmain.baseli < 0) {
-		lfmain.maxli = hwframe.maxli;
-		lfmain.baseli = 0;
+    if (0) {
+    	winch_size();
+    } else {
+		lfmain.maxli  =  24;
+		/* lfmain.baseli = -24; */
+		lfmain.baseli = hwframe.maxli - lfmain.maxli;
+		/*lfmain.baseco = 0;*/
+		/* correct below maxsize */
+		if (lfmain.baseli < 0) {
+			lfmain.maxli = hwframe.maxli;
+			lfmain.baseli = 0;
+		}
+		lfmain.maxco  = hwframe.maxco;
+		lfptr = &lfmain;
 	}
-	lfmain.maxco  = hwframe.maxco;
-	lfptr = &lfmain;
 
 	/* keep content of a terminal emulator's screen which area is bigger then standard 24x80 */
 	for (i = 1; i < lfptr->maxli; i++) {

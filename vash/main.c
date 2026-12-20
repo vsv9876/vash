@@ -84,7 +84,7 @@ PARSARGS pa[] = {
 	{ 'p', &vflag.panelf,   "p,panel/key",    "show key panel with 10 keys with labels" },
 	{ 'H', &vflag.histf,    "H,history",      "save history cache on exit" },
 	{ 'S', &vflag.histsn,   "S,hist.sync",    "syncing history cache on every command" },
-	{ 'd', &vflag.histcd,   "d,hist.cdir",    "syncing history cache in the current directory" },
+	{ 'D', &vflag.histcd,   "D,hist.cdir",    "syncing history cache in the current directory" },
 	{ 'T', &vflag.exittrap, "T,trap",         "trap \"[ ok ]\" on command exit" },			/* 0 - modern, 1 - vash canonical */
 	{ 'N', &vflag.novice,   "N,trap msg",     "The trap is accompanied by a help message" },			/* = 1; novice prompter messages allowed */
 	{ 'A', &vflag.shanyway, "A,sh -c",        "exec $SHELL -c 'command' anyway" },
@@ -218,8 +218,8 @@ static void on_onintr()
 #endif
 
 
-#if VASH_JC
-static void Signal(sig, hdlr)
+#if 0 && VASH_JC
+void Signal(sig, hdlr)
 int sig;
 void *hdlr;
 {
@@ -347,7 +347,7 @@ int ontty;
 
 
 /*ARGSUSED*/
-static void winsize_()
+static void winsize_vash()
 {
 	if (gtty_sz() < 0) {
 		perror("gtty_sz"); /*error detected*/
@@ -372,7 +372,7 @@ static void winsize_()
 
 }
 
- void (*winch_size)() = winsize_;
+ void (*winch_size)() = winsize_vash;
 
 #if 0
 static void on_sigwinch()
@@ -426,14 +426,16 @@ static void vash_ini()
 	 * passport constants
 	 */
 	v.ppid = getppid();
-	v.pid = getpid();
 	v.pgrp = getpgrp();
+	v.pid = getpid();
 	v.sid = getsid(v.pid);
 #if 1
 	if (v.sid == v.pid)
 		printf("session leader;\n");
 	if (v.pgrp == v.pid)
-		printf("process group leader;\n");
+		/*printf("process group leader;\n")*/;
+	else
+		printf("no job control;\n");
 #endif
 	if ((v.shell = getenv("SHELL")) == NULL /*(char *)0*/)
    		v.shell = "/bin/sh";
@@ -558,7 +560,6 @@ char **argv;
 		return(1); /*setlocale, set linctl.* */
 	hw_set();
 
-	/*winch_size = winsize_;*/
 	winch_size(); /*sigwinch(0); /* get parameters of screen and clm */
 
 	envopts = NULL;
@@ -631,11 +632,8 @@ args_done:
 	/* main menu init. */
 	clm._itms   = &itms1[0];
 	clm._ltmpl  = &tmplate;
-	 /* get this from: stdopts, envopts */
-	/*clm._itmbsz = ITMBUF;
-	clm._yy_max = 10;*/
 
-	sigw_set();
+	sigwch_set();
 
 #ifdef DEBUG
 	printf("   Cfill=\"%s\" vashrc=\"%s\"\r\n", Cfill, vashrc);

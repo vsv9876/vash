@@ -71,11 +71,7 @@ int on;
 	fflush(vttout);
 }
 kbcod last_cod; /* last code just returned from r_cod() */
-int lastchr; /* last parsed printable code - TODO: there will be stored full utf8 encoded symbol from input */
-char  r_chr() /* TODO: UTF8 support; wchar r_chr() */
-{
-	return (lastchr & 0377); /* 8-bit, no utf8 support yet */
-}
+
 
 kbcod r_cod(cod)
 /*------------------------*/
@@ -106,12 +102,13 @@ kbcod cod;
 		cod=r_key(); /* сначала прочитать код с клавиатуры и распознать по базе termcap/terminfo*/
 	}
 
+#if 0
 	lastchr = cod;
 	if (cod == 0 || cod == -1) {
 		/*клавиша не опознана, но была нажата*/
 		return(0); /*(-1);*/
 	}
-
+#endif
 	/*сопоставить с базой назначения логических кодов (не путать с termcap/terminfo) */
 	for(kblp=kbl; kblp->t_cod; kblp++) {
 		if(kblp->t_key1 == cod || kblp->t_key2 == cod) {

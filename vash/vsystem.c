@@ -30,7 +30,6 @@
 
 extern  int     y0_top;
 /*extern  char    *pmtsh;*/
-extern  char  **environ;
 extern  char    Csubs[];
 
 /*extern  char  *tmpflnm;*/
@@ -57,7 +56,7 @@ void *hdlr;
 
 	sigaction(sig, NULL, &sa);
 	if (sa.sa_handler != hdlr) {
-		/*sa.sa_flags = 0;*/
+		sa.sa_flags = 0;
 		sa.sa_handler = hdlr;
 		sigaction(sig, &sa, NULL);
 	}
@@ -231,7 +230,7 @@ int signo;
 #endif
 }
 
-void on_onchld(void)
+void onchld_set(void)
 {
 #if VISI_SIG_POSIX
 	struct sigaction sa;

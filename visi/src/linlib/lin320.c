@@ -32,6 +32,7 @@
 #include <stdlib.h>
 #include <ctype.h>
 #include <stdio.h>
+#include <term.h>
 #include "line.h"
 #include "line0.h"
 #include "lineva.h"
@@ -228,7 +229,7 @@ int li, co, at;
 {
 	char *p;
 	int aa;
-	extern char *tgoto();
+	/*extern char *tgoto();*/
 
 	if(li < 0) li = (hwframe.maxli + li);
 	if(co < 0) co = (hwframe.maxco + co);
@@ -251,7 +252,7 @@ int li, co, at;
 {
 	char *p;
 	int aa;
-	extern char *tgoto();
+	/*extern char *tgoto();*/
 
 	/* convert relative coordinates of logical frame to positive ones */
 	if(li < 0) li = (lfptr->maxli + li);
@@ -349,7 +350,7 @@ int aw;
 }
 
 void
-bell()
+w_bell()
 /*----------------------------*/
 /* ЗВОНОК ИЛИ ИМИТАЦИЯ ЗВОНКА */ /* TODO repaire the logic */
 /*----------------------------*/

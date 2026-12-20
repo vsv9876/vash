@@ -448,8 +448,9 @@ edit_retry:
 	} else {
 		if (clrwcs)
 			wcsptr[0] = 0;
+			int (*line_test_ptr)(void) = (void *)((wattr & EDT) ? line->test : 0);
 		cod = e_str((wcsobj_t *)wcsptr/*editptr*/, size,
-				((wattr & EDT) ? line->test : 0), posp);
+				line_test_ptr, posp);
 		/* finally back to UTF-8 encoding */
 #ifdef DEBUG_R_LINE
 		sout(-3, "1) e_str; editptr", (char *)editptr);
@@ -493,7 +494,7 @@ inp_format:
 	dout(-8, "5) line->varl", line->varl);
 #endif
 	if(cvt_ret == 0)
-		    bell();
+		    w_bell();
 	/*TODO: else { COMMIT editing result back to line->varl }*/
 	/*==== formatting error? */
 	if(cvt_ret == 0 && onexit == 0 )

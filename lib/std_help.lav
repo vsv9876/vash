@@ -40,13 +40,13 @@ CMD     = hx "[A-Z0-9]"
 !                                          |   :     ^     .:NL... :    :   .c  
 !.cmdedk...............................    |   :     :        :    :    :    | 
 ! .:HE... switch to history view           |   :     :        :    :    :    | 
-! .:NL... run a command                    | .:CA  .:HE...    \    \    \    | 
+! .:NL... run a command                    | .:CA  .:HE...    /    /    /    | 
 !                                          | .cmded......................... |  
 !.histk................................    |            ^          .:NL...   |  
 ! .:NL... take a command to editor         |            :            |       |  
-! .:CA    back to editor untouched         |           .a            \       \  
+! .:CA    back to editor untouched         |           .a            /       /  
 !                                         .:CA          :       .runcmd........ 
-!.exitk................................   .:SP...     .cmd...       \           
+!.exitk................................   .:SP...     .cmd...       /           
 ! .:SP...| .:CA return to main view       .exit.......................  
 ! .'lovercase  return to editor                                                 
 !                                                                               

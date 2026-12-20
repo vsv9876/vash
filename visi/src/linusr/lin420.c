@@ -47,7 +47,7 @@ char     *str;
 
 	} else if( *mod == 'r' ) {
 		switch ( cod ) {
-		case 0:         bell();
+		case 0:         w_bell();
 				break;
 		case ' ' :
 		case '.' :

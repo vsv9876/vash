@@ -9,7 +9,7 @@ TERMLIB     = -ltinfo
 
 #CC          = gcc $(DEBUG) -std=gnu89 -fno-builtin --pedantic -Wwrite-strings \
 #
-CC          = gcc $(DEBUG) -std=gnu99 -Wwrite-strings \
+CC          = gcc $(DEBUG) -std=gnu89 -Wwrite-strings \
 			-Wno-comments -Wno-old-style-definition \
-			-Wimplicit-function-declaration
+			-Wno-implicit-function-declaration
 LINKER      = gcc $(DEBUG) 

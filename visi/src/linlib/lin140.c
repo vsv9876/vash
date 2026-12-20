@@ -71,10 +71,10 @@ static int l_vtoff = -1;*/
 
 static void onintr(int);
 
-static   void     (*fsig)();
+static   void     (*fsig)(int);
 /*TODO
 static struct sigaction act_def = { onintr, NULL, 0, 0, NULL };
-static struct sigation osig;
+static struct sigaction osig;
 */
 /*
  * signal disposition for VIDEO mode
@@ -200,15 +200,12 @@ static void vt_ini()
 	 */
 	if (s_vtoff == 0) {
 		tcgetattr(vtti, &t_vtoff);
-		/* get copy of common flags from prepare settings for vt_on */
+		/* get copy of common flags from settings prepared for vt_on */
 		memcpy(&t_vton, &t_vtoff, sizeof(t_vton));
 		s_vton = s_vtoff = 1;
 	}
 
 	t_vton.c_iflag = (t_vton.c_iflag & (~(ICRNL|IGNCR)));
-/*	t_vton.c_oflag = (t_vton.c_oflag & (~(OPOST|ONLCR)));  ~(|)
-	t_vton.c_lflag = ISIG;*/
-	/*t_vton.c_lflag = (t_vton.c_lflag | (t_vtoff.c_lflag & (TOSTOP)));*/
 	t_vton.c_lflag = t_vtoff.c_lflag;
 	t_vton.c_lflag = (t_vton.c_lflag & (~(ISIG|ICANON|ECHO)));
 	t_vton.c_lflag |= (t_vtoff.c_lflag & TOSTOP);
@@ -224,8 +221,8 @@ static void vt_ini()
 	t_vton.c_cc[VSTART] = t_vtoff.c_cc[VSTART];
 	t_vton.c_cc[VSTOP]  = t_vtoff.c_cc[VSTOP];
 */
-	t_vton.c_cc[VMIN ]  = 1; /* TODO check design of using termios */
-	t_vton.c_cc[VTIME]  = 1;
+	t_vton.c_cc[VMIN ]  = 0; /* read a byte immediately or return 0 */
+	t_vton.c_cc[VTIME]  = 1; /* after 100ms timeout calling ttyinp() */
 #if 0
 	t_vton.c_cc[VLNEXT]   = CNUL;
 	t_vton.c_cc[VDISCARD] = CNUL;
@@ -328,7 +325,7 @@ void handle_sigwinch(int sig)
 	sig_winch = 1;
 }
 
-int sigw_set()
+int sigwch_set()
 {
 	struct sigaction sa;
 
@@ -379,22 +376,28 @@ ttyinp()
 	}
 #endif
 
+	cc[0] = '\0';
 retry_sigwinch:
 	if (read(vtti, cc, 1) < 0) {
 #if 0
 		io_set(VT_ON);
 #endif
-		if (errno == EINTR) { /*SIGWINCH*/
+		if (errno == EINTR && sig_winch) {
 			/*return ( 0 );*/
-			return(0);/*goto retry_sigwinch;*/
+			return(KB_WINCH); /*return(0); /*goto retry_sigwinch;*/
 		}
 		if (errno == EIO) { /*pgrp problem*/
 			perror("\r\nread(vtti)");
 			raise(SIGSTOP/*TTIN*/); /* debug this */
 		    /*exit(1);*/
 		}
+		/*TODO process other errors...*/
 	}
-	c = cc[0] & 0377;
+	else if (cc[0] == '\0') {
+		return 0; /*it's probably EOF*/
+	} else {
+		c = cc[0] & 0377;
+	}
 	return (c);
 }
 #endif

@@ -99,8 +99,8 @@ kbcod   cod;    /* код нажатой клавиши */
 	} else {
 		/*
 		 * workaround: any printable non-ascii but single-byte code;
-		 * normal solution may be to use wchar_t for patcmp()
-		 * and lastkey[] and so on;
+		 * normal solution may be to use wchar_t for compare between
+		 * patcmp() and lastkey[], and so on;
 		 * anyway rc files are encoded ASCII-only (must be encoded!)
 		 */
 		lastkey[0] = 0243 /*0xff & cod*/;
@@ -528,7 +528,7 @@ const char *s;
 		kt1[i].kt_key);
 		cp_set((i%10)+2, 0, TXT); w_str(tmps); er_eol(TXT);
 		if ( (i+1) % 10 ) ;
-		else    { bell(); r_cod(0); er_pag(); }
+		else    { w_bell(); r_cod(0); er_pag(); }
 	}
 	for (i=0; kt2[i].kt_key; i++) {
 		sprintf(tmps, "kt2: %d:%d:'%s'",
@@ -537,7 +537,7 @@ const char *s;
 		kt2[i].kt_key);
 		cp_set((i%10)+2, 0, TXT); w_str(tmps);
 		if ( (i+1) % 10 ) ;
-		else    { bell(); r_cod(0); er_pag(); }
+		else    { w_bell(); r_cod(0); er_pag(); }
 	}
 	return(1);
 }

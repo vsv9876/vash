@@ -59,8 +59,8 @@ typedef struct {
 #define LPASIZE 8
 
 /*
- * list of termcap capabilities (retrieved from /etc/termcap
- * most common based on restricted of DEC vt100
+ * list of termcap capabilities (retrieved from /etc/termcap)
+ * only most common based on restrictions of DEC vt100
  */
 extern const char *tcapo[];
 

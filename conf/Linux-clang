@@ -12,7 +12,7 @@ TERMLIB     = -ltinfo
 ##CC          = clang $(DEBUG) -std=gnu89 -Wwrite-strings \
 #
 CC          = clang $(DEBUG) -Wwrite-strings \
-			-Wno-comments \
+			-Wno-comments -Wno-incompatible-function-pointer-types \
 #
 #			-Wno-parentheses \
 #			-Wno-deprecated-non-prototype \

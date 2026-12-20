@@ -113,7 +113,7 @@ int size;
 		cod = e_str(&wcso, size, 0, &curpos);
 
 		switch (cod) {
-		case 0:
+		/*case 0:*/
 		case KB_AD:
 		case KB_AU:
 		case KB_HE:
@@ -124,6 +124,8 @@ int size;
 			}
 			return cod;
 			break;
+		case KB_WINCH:
+			/*NO BREAK*/
 		case KB_RE:
 		case KB_NL:
 			refresh = 1;

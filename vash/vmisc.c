@@ -228,7 +228,7 @@ chckmail()
 			if (mchktime != mboxtime) {
 			    mchktime = mboxtime;
 			    CURSOR_SAVE;
-			    cp_set(-2, -11, ERR); bell();
+			    cp_set(-2, -11, ERR); w_bell();
 			    w_str(" New Mail ");
 			    CURSOR_FETCH;
 			}

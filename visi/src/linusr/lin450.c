@@ -35,12 +35,12 @@
 
 int
 tst_m(line, cod)
-register LINE *line;
+LINE *line;
 	 kbcod cod;
 {
 	if(cod == ' ' || cod == KB_NL) {
 		if(line->cvtf) {
-			return( (*line->cvtf)() );
+			return( (*line->cvtf)(line, cod, 0, 0) );
 		}
 	}
 	return(TRUE);   /* last resort */
