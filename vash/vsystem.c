@@ -56,7 +56,7 @@ void *hdlr;
 
 	sigaction(sig, NULL, &sa);
 	if (sa.sa_handler != hdlr) {
-		/*sa.sa_flags = 0;*/
+		sa.sa_flags = 0;
 		sa.sa_handler = hdlr;
 		sigaction(sig, &sa, NULL);
 	}

@@ -84,7 +84,7 @@ PARSARGS pa[] = {
 	{ 'p', &vflag.panelf,   "p,panel/key",    "show key panel with 10 keys with labels" },
 	{ 'H', &vflag.histf,    "H,history",      "save history cache on exit" },
 	{ 'S', &vflag.histsn,   "S,hist.sync",    "syncing history cache on every command" },
-	{ 'd', &vflag.histcd,   "d,hist.cdir",    "syncing history cache in the current directory" },
+	{ 'D', &vflag.histcd,   "D,hist.cdir",    "syncing history cache in the current directory" },
 	{ 'T', &vflag.exittrap, "T,trap",         "trap \"[ ok ]\" on command exit" },			/* 0 - modern, 1 - vash canonical */
 	{ 'N', &vflag.novice,   "N,trap msg",     "The trap is accompanied by a help message" },			/* = 1; novice prompter messages allowed */
 	{ 'A', &vflag.shanyway, "A,sh -c",        "exec $SHELL -c 'command' anyway" },
@@ -218,8 +218,8 @@ static void on_onintr()
 #endif
 
 
-#if VASH_JC
-static void Signal(sig, hdlr)
+#if 0 && VASH_JC
+void Signal(sig, hdlr)
 int sig;
 void *hdlr;
 {

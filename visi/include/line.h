@@ -20,7 +20,7 @@
 #include <stdio.h>
 #include <wchar.h>
 
-#define VISI_SIG_POSIX 0	/* =1 use sigaction() for signals; =0 use signal() */
+#define VISI_SIG_POSIX 1	/* =1 use sigaction() for signals; =0 use signal() */
 
 #if _POSIX_C_SOURCE >= 200112L
 /* need for nanosleep() used in place of sleep();

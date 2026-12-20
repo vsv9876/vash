@@ -6,7 +6,7 @@
  * see files COPYING and LICENSE
  */
 
-#define VASH_JC	0
+#define VASH_JC	1
 
 #include "sys/types.h"
 #include "line.h"
